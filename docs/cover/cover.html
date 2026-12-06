@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Manosaba Character Extracter — Cover</title>
+<style>
+  :root{
+    --paper:#f4f0e8;
+    --dim:#d9dee5;
+    --faint:#b0b8c1;
+    --accent:#a9cfe8;
+    --amber:#e0a469;
+    --line:rgba(236,231,221,.22);
+    --line-soft:rgba(236,231,221,.11);
+
+    --serif:"Book Antiqua","Palatino Linotype",Georgia,"Times New Roman","STZhongsong","Source Han Serif SC","Songti SC",SimSun,serif;
+    --sans:"Segoe UI","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"Consolas","Cascadia Mono","SFMono-Regular",monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:#040507;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+
+  /* ── 1600 × 900 舞台 ─────────────────────────── */
+  .stage{
+    position:relative;width:1600px;height:900px;flex:0 0 auto;overflow:hidden;
+    background:
+      radial-gradient(74% 64% at 14% 4%, #222a34 0%, #171d26 46%, transparent 100%),
+      radial-gradient(86% 72% at 78% 34%, #171d26 0%, #0c1015 44%, #06080b 76%, #040507 100%);
+    color:var(--paper);
+    transform-origin:center center;
+    box-shadow:0 50px 140px -40px #000;
+  }
+  .stage::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(34% 46% at 76% 42%, rgba(126,174,210,.26) 0%, rgba(126,174,210,.06) 46%, transparent 72%),
+      radial-gradient(30% 34% at 8% 84%, rgba(224,164,105,.10) 0%, transparent 72%);
+  }
+
+  /* ── 法阵 ────────────────────────────────────── */
+  .sigil{
+    position:absolute;left:1190px;top:436px;width:1060px;height:1060px;
+    transform:translate(-50%,-50%);
+    opacity:.95;pointer-events:none;
+    -webkit-mask-image:radial-gradient(closest-side,#000 54%,transparent 92%);
+    mask-image:radial-gradient(closest-side,#000 54%,transparent 92%);
+  }
+  .sigil svg{width:100%;height:100%;overflow:visible}
+  .s1{stroke:rgba(178,212,235,.44);fill:none;stroke-width:1}
+  .s2{stroke:rgba(178,212,235,.26);fill:none;stroke-width:1;stroke-dasharray:2 11}
+  .s3{stroke:rgba(224,164,105,.22);fill:none;stroke-width:1}
+  .spin{transform-origin:600px 600px;animation:spin 260s linear infinite}
+  .spinrev{transform-origin:600px 600px;animation:spin 420s linear infinite reverse}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ── 角色 ────────────────────────────────────── */
+  .ground{
+    position:absolute;left:1060px;bottom:10px;width:600px;height:80px;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(140,180,212,.22), transparent 72%);
+    filter:blur(7px);pointer-events:none;
+  }
+  .hero{
+    position:absolute;right:42px;bottom:2px;height:878px;
+    filter:drop-shadow(0 26px 56px rgba(0,0,0,.85)) drop-shadow(0 0 64px rgba(122,170,207,.26)) brightness(1.03);
+    -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 93%,rgba(0,0,0,.72) 98%,transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0%,#000 93%,rgba(0,0,0,.72) 98%,transparent 100%);
+  }
+
+  /* 抽取选框 */
+  .crop{position:absolute;right:26px;bottom:6px;width:466px;height:868px;pointer-events:none;opacity:.5}
+  .crop i{position:absolute;width:30px;height:30px;border:1px solid var(--line)}
+  .crop i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0}
+  .crop i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0}
+  .crop i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0}
+  .crop i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0}
+
+  /* ── 界面截图 / 名片 ─────────────────────────── */
+  .shot{
+    position:absolute;background:#0b0e12;
+    border:1px solid rgba(236,231,221,.30);
+    box-shadow:0 34px 72px -18px rgba(0,0,0,.95), 0 0 70px rgba(122,170,210,.16);
+    overflow:hidden;
+  }
+  .shot img{display:block;width:100%;height:auto;filter:brightness(1.26) contrast(1.03) saturate(1.04)}
+  .shot-1{left:724px;top:266px;width:404px;transform:rotate(-2.2deg)}
+  .shot-2{left:724px;top:500px;width:302px;transform:rotate(1.6deg)}
+  .shot::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(169,207,232,.14);
+  }
+
+  .cap{
+    position:absolute;font-family:var(--mono);font-size:9.5px;letter-spacing:.24em;
+    text-transform:uppercase;color:var(--faint);white-space:nowrap;
+  }
+  .cap-1{left:724px;top:236px}
+  .cap-1::before{content:"";display:inline-block;width:26px;height:1px;background:rgba(169,207,232,.6);vertical-align:middle;margin-right:11px}
+
+  .plate{
+    position:absolute;left:972px;top:672px;width:290px;
+    padding:9px 9px 0;
+    background:linear-gradient(158deg,rgba(17,21,28,.92) 0%,rgba(9,11,15,.9) 62%,rgba(12,15,20,.92) 100%);
+    border:1px solid rgba(236,231,221,.22);
+    backdrop-filter:blur(3px);
+    box-shadow:0 22px 48px -16px rgba(0,0,0,.9), 0 0 52px rgba(122,170,210,.10);
+    transform:rotate(-1.8deg);
+  }
+  .plate img{display:block;width:100%;height:auto;filter:brightness(1.2) contrast(1.05) saturate(1.04)}
+  .plate .bar{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 -9px;padding:7px 10px 8px;
+    border-top:1px solid rgba(236,231,221,.16);
+    font-family:var(--mono);font-size:8px;letter-spacing:.13em;
+    text-transform:uppercase;color:rgba(196,203,212,.85);white-space:nowrap;
+  }
+  .plate .bar b{color:var(--accent);font-weight:400;letter-spacing:.2em}
+  .plate::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(169,207,232,.10);
+  }
+
+  /* ── 边框 ────────────────────────────────────── */
+  .frame{position:absolute;inset:34px;border:1px solid var(--line);pointer-events:none}
+  .frame::after{content:"";position:absolute;inset:9px;border:1px dashed var(--line-soft)}
+  .frame .plus{position:absolute;font-size:14px;color:rgba(236,231,221,.40);line-height:1;font-family:var(--serif)}
+  .frame .plus:nth-of-type(1){top:-8px;left:-6px}
+  .frame .plus:nth-of-type(2){top:-8px;right:-6px}
+  .frame .plus:nth-of-type(3){bottom:-8px;left:-6px}
+  .frame .plus:nth-of-type(4){bottom:-8px;right:-6px}
+
+  /* ── 左侧内容 ─────────────────────────────────── */
+  .content{position:absolute;left:104px;top:84px;width:700px}
+
+  .brand{display:flex;align-items:center;gap:16px}
+  .brand img{width:60px;height:60px;filter:brightness(1.12) saturate(1.05) drop-shadow(0 8px 22px rgba(0,0,0,.7))}
+  .brand .txt{font-family:var(--mono);font-size:10px;line-height:1.7;letter-spacing:.26em;text-transform:uppercase;color:var(--faint)}
+  .brand .txt b{display:block;color:var(--dim);font-weight:400;letter-spacing:.32em}
+  
+  .eyebrow{
+    margin-top:48px;display:flex;align-items:center;gap:16px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.32em;
+    text-transform:uppercase;color:var(--faint);
+  }
+  .eyebrow::before{content:"";width:52px;height:1px;background:rgba(169,207,232,.7)}
+
+  h1{
+    margin-top:16px;font-family:var(--serif);font-size:106px;font-weight:400;
+    line-height:.9;letter-spacing:.004em;color:var(--paper);
+    text-shadow:0 22px 60px rgba(0,0,0,.55);
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+
+  .sub{
+    margin-top:20px;font-family:var(--serif);font-size:34px;font-weight:400;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--dim);
+  }
+  .cn{
+    margin-top:16px;font-family:"STZhongsong","Source Han Serif SC","SimSun",serif;
+    font-size:21px;letter-spacing:.18em;color:var(--paper);
+  }
+  .cn i{font-style:normal;color:var(--amber);padding:0 8px}
+
+  .rule{
+    margin-top:24px;width:560px;height:1px;
+    background:linear-gradient(to right,rgba(169,207,232,.65),var(--line-soft) 54%,transparent 96%);
+  }
+
+  .desc{margin-top:20px;width:560px;font-size:14.5px;line-height:2;letter-spacing:.03em;color:var(--dim)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+  .chips li{
+    list-style:none;display:flex;align-items:center;gap:9px;
+    padding:7px 14px;font-size:12.5px;letter-spacing:.11em;color:var(--dim);
+    border:1px solid rgba(236,231,221,.26);background:rgba(236,231,221,.06);
+  }
+  .chips li::before{content:"";width:4px;height:4px;background:var(--accent);transform:rotate(45deg);opacity:.95}
+
+  /* 免责声明 */
+  .note{
+    position:absolute;left:356px;top:620px;width:322px;
+    padding-left:14px;border-left:1px solid rgba(224,164,105,.55);
+  }
+  .note .k{
+    font-family:var(--mono);font-size:9px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--amber);margin-bottom:7px;
+  }
+  .note p{font-size:11.5px;line-height:1.9;color:rgba(203,210,219,.98);letter-spacing:.02em}
+
+  /* ── 底部信息 ─────────────────────────────────── */
+  .meta{
+    position:absolute;left:104px;bottom:74px;width:660px;
+    display:flex;align-items:center;justify-content:space-between;gap:40px;
+    padding-top:15px;border-top:1px solid var(--line-soft);
+  }
+  .stack{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;line-height:2.1;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+  .stack b{color:var(--dim);font-weight:400}
+  .credit{font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;line-height:1.9;text-transform:uppercase;color:rgba(176,184,193,.95);text-align:right;white-space:nowrap}
+  .credit b{color:var(--accent);font-weight:400}
+
+  /* 左缘竖排规格 */
+  .hud{
+    position:absolute;left:60px;top:50%;
+    transform:translateY(-50%) rotate(180deg);
+    writing-mode:vertical-rl;white-space:nowrap;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;
+    text-transform:uppercase;color:rgba(186,193,202,.9);pointer-events:none;
+  }
+  .hud b{font-weight:400;color:rgba(226,231,238,.95)}
+
+  /* ── 氛围层 ──────────────────────────────────── */
+  .vignette{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(74% 74% at 50% 46%, transparent 38%, rgba(0,0,0,.55) 100%),
+      linear-gradient(to right, rgba(3,4,6,.44) 0%, rgba(3,4,6,.26) 26%, transparent 58%);
+  }
+  .grain{position:absolute;inset:0;mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+
+  /* 截图 / 系统开启"减少动态效果"时冻结法阵，保证每次出图一致 */
+  @media (prefers-reduced-motion:reduce){
+    .spin,.spinrev{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <div class="sigil" aria-hidden="true">
+    <svg viewBox="0 0 1200 1200">
+      <g class="spin">
+        <circle class="s1" cx="600" cy="600" r="556"/>
+        <circle class="s2" cx="600" cy="600" r="516"/>
+        <g class="s1">
+          <line x1="600" y1="26" x2="600" y2="106"/>
+          <line x1="600" y1="1094" x2="600" y2="1174"/>
+          <line x1="26" y1="600" x2="106" y2="600"/>
+          <line x1="1094" y1="600" x2="1174" y2="600"/>
+        </g>
+      </g>
+      <g class="spinrev">
+        <circle class="s3" cx="600" cy="600" r="418"/>
+        <path class="s2" d="M600 168 L974 816 L226 816 Z"/>
+        <path class="s2" d="M600 1032 L226 384 L974 384 Z"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="ground"></div>
+  <div class="crop"><i></i><i></i><i></i><i></i></div>
+
+  <!-- 界面截图 -->
+  <div class="cap cap-1">Interface · 部件选择 / 实时合成</div>
+  <div class="shot shot-1"><img src="assets/app-1.png" alt="部件选择与实时预览界面"></div>
+  <div class="shot shot-2"><img src="assets/app-2.png" alt="精灵预览界面"></div>
+
+  <!-- 名片：铭牌本体为深色，需深底承载 -->
+  <div class="plate">
+    <img src="assets/nameplate.png" alt="角色名片 · 橘雪莉">
+    <div class="bar"><b>Nameplate</b><span>601 × 289 · 原版排版</span></div>
+  </div>
+
+  <img class="hero" src="assets/character-sherry.png" alt="Sherry · composite sprite">
+
+  <div class="frame" aria-hidden="true">
+    <span class="plus">+</span><span class="plus">+</span><span class="plus">+</span><span class="plus">+</span>
+  </div>
+
+  <div class="hud"><b>Sherry</b> ／ sprite 01 ／ 2101 × 4348 px ／ rgba ／ 6 layers</div>
+
+  <!-- 左侧 -->
+  <div class="content">
+    <div class="brand">
+      <img src="assets/app-icon.png" alt="">
+      <div class="txt">
+        <b>Manosaba Char. Extracter</b>
+        unofficial toolkit
+      </div>
+    </div>
+
+    <div class="eyebrow">Magical Girl Witch Trial / Unity Bundle</div>
+
+    <h1>Mano<em>saba</em></h1>
+    <div class="sub">Character Extracter</div>
+    <div class="cn">魔法少女的魔女审判<i>·</i>角色立绘提取与拼接</div>
+
+    <div class="rule"></div>
+
+    <p class="desc">
+      从游戏 Unity bundle 中自动检测组件数据，直接导出精灵，或按部件位置、深度与剪切蒙版拼合完整立绘；支持分类浏览与批量导出背景小素材，并按原版排版合成角色名片。
+    </p>
+
+    <ul class="chips">
+      <li>智能组件检测</li>
+      <li>立绘拼接</li>
+      <li>素材批量导出</li>
+      <li>名片合成</li>
+      <li>多语言 / 主题</li>
+    </ul>
+
+    <div class="note">
+      <div class="k">Notice</div>
+      <p>非官方第三方工具，与游戏版权方无关联。<br>素材版权归原权利方，仅供学习研究，请勿商用。</p>
+    </div>
+  </div>
+
+  <div class="meta">
+    <div class="stack">
+      <b>Python 3.10+</b> · Electron 31 · stdio json-rpc<br>
+      Windows 10 / 11 · x64 · offline
+    </div>
+    <div class="credit">
+      <b>blend</b> normal → softlight<br>fan-made · non-commercial
+    </div>
+  </div>
+
+  <div class="vignette"></div>
+
+  <svg class="grain" width="100%" height="100%">
+    <filter id="n">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#n)" opacity="0.3"/>
+  </svg>
+
+</div>
+
+<script>
+  function fit(){
+    var raw = location.search.indexOf('fixed=1') !== -1;
+    var s = raw ? 1 : Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+  }
+  fit();
+  window.addEventListener('resize', fit);
+</script>
+</body>
+</html>

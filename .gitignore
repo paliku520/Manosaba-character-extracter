@@ -51,3 +51,5 @@ electron/release/
 # ── 系统 ──
 .DS_Store
 Thumbs.db
+
+.workbuddy
