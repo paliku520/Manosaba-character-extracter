@@ -349,9 +349,10 @@ function callApi(method, args = []) {
   });
 }
 
-/* ── 日志控制台（独立窗口，前端页面 webui/console/）──────────── */
+/* ── 日志控制台（独立窗口，前端页面 webui/console/index.html，由 frontend/console/ 构建）──── */
 
 // 控制台窗口前端入口：打包后在 resources/webui/console/；开发模式在项目根 webui/console/
+// （开发态设置了 MCE_DEV_SERVER_URL 时与主窗口一样改从 Vite dev server 加载）
 function logConsoleHtml() {
   const webuiDir = app.isPackaged
     ? path.join(process.resourcesPath, 'webui')
@@ -429,7 +430,14 @@ function openLogConsole() {
     },
   });
   // 主题/主题色/语言随主窗口注入（与主窗口同一套 query 参数），字体与配色保持一致
-  logWin.loadFile(logConsoleHtml(), launchQueryOptions());
+  const devUrl = devServerUrl();
+  if (devUrl) {
+    const { query } = launchQueryOptions();
+    const qs = new URLSearchParams(query || {}).toString();
+    logWin.loadURL(`${devUrl}/console/index.html${qs ? `?${qs}` : ''}`);
+  } else {
+    logWin.loadFile(logConsoleHtml(), launchQueryOptions());
+  }
   logWin.once('ready-to-show', () => logWin.show());
   logWin.webContents.on('did-finish-load', () => {
     // 先发字符画 + 历史日志（前端 preload 按到达顺序缓存、订阅时回放），随后增量推送 log-line

@@ -129,7 +129,7 @@ cd frontend && npm run build           # 构建前端到 webui/（缺少构建�
 
 ### 前端开发（React 19 + Vite + TypeScript）
 
-前端源码位于 `frontend/`，构建产物输出到 `webui/`（`index.html` + `static/`）；`webui/assets` 为运行时静态资源（字体、背景、名片素材等，Python 后端也会读写），`webui/console` 为独立的日志控制台窗口。
+前端源码位于 `frontend/`，构建产物输出到 `webui/`（`index.html` + `console/index.html` + `static/`）；`webui/assets` 为运行时静态资源（字体、背景、名片素材等，Python 后端也会读写）。
 
 ```bash
 cd frontend
@@ -141,7 +141,7 @@ npm run build        # 类型检查 + 构建到 webui/
 ```
 
 - 开发态 `/assets/*` 由 Vite 中间件映射到仓库的 `webui/assets/`；打包后由 Electron 以 `file://` 加载 `webui/index.html`，静态资源使用相对路径。
-- 全部页面（首页/名片合成、部件选择/实时预览/预设、组件层级、素材提取、关于/更新、设置、拖拽导入与彩蛋）均已迁移为 React 组件；旧版原生 JS 实现暂存于 `frontend/legacy/` 仅作对照，可在后续清理时删除。日志控制台窗口仍为独立静态页 `webui/console/`（与迁移前一致）。
+- 全部页面（首页/名片合成、部件选择/实时预览/预设、组件层级、素材提取、关于/更新、设置、拖拽导入与彩蛋）以及独立的日志控制台窗口（`frontend/console/` → `webui/console/index.html`，Vite 多页面入口）均已迁移为 React 组件；旧版原生 JS 实现已清理。
 
 ### 清理开发缓存（`start.bat clean`）
 
@@ -272,9 +272,9 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 ├── frontend/          # 前端源码（React 19 + Vite + TypeScript）
 │   ├── src/           #   React 组件 / 状态 store / 桥接 / i18n / 样式
 │   ├── public/        #   fonts.css（@font-face 声明，指向 webui/assets/fonts）
-│   ├── legacy/        #   旧版原生 JS 与首页 HTML（迁移参考，不参与构建）
+│   ├── console/       #   日志控制台入口（index.html → webui/console/index.html）
 │   └── scripts/       #   dev.mjs 开发启动器（Vite dev server + Electron）
-├── webui/             # 前端运行时目录：构建产物（index.html + static/）+ assets/ 静态资源 + console/ 日志控制台窗口 + css/theme.css、js/i18n.js（控制台共用）
+├── webui/             # 前端运行时目录：构建产物（index.html + console/index.html + static/）+ assets/ 静态资源
 ├── src/               # 核心模块（bundle 加载、合成、导出、缓存、预设、名片、i18n、设置、更新检查等）
 ├── i18n/              # 语言包（YAML：common 通用 + games/<游戏>，4 语言键集合一致）
 ├── builtin/           # 内置部件组合预设（随包分发，只读）

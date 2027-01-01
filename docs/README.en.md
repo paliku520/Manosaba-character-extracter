@@ -129,7 +129,7 @@ cd frontend && npm run build           # Build frontend into webui/ (start.bat b
 
 ### Frontend development (React 19 + Vite + TypeScript)
 
-Frontend source lives in `frontend/`; the build output goes to `webui/` (`index.html` + `static/`). `webui/assets` holds runtime static assets (fonts, backgrounds, nameplate assets — also read/written by the Python backend), and `webui/console` is the standalone log console window.
+Frontend source lives in `frontend/`; the build output goes to `webui/` (`index.html` + `console/index.html` + `static/`). `webui/assets` holds runtime static assets (fonts, backgrounds, nameplate assets — also read/written by the Python backend).
 
 ```bash
 cd frontend
@@ -141,7 +141,7 @@ npm run build        # type check + build into webui/
 ```
 
 - In dev, `/assets/*` is mapped by a Vite middleware to the repository's `webui/assets/`; in packaged builds Electron loads `webui/index.html` over `file://` with relative asset paths.
-- All pages (home / nameplate composer, part selection / live preview / presets, hierarchy, asset extraction, about / updates, settings, drag-and-drop import and easter eggs) have been migrated to React components; the previous vanilla-JS implementation is kept under `frontend/legacy/` for reference only and can be removed later. The log console window remains the standalone static page `webui/console/` (unchanged).
+- All pages (home / nameplate composer, part selection / live preview / presets, hierarchy, asset extraction, about / updates, settings, drag-and-drop import and easter eggs) as well as the standalone log console window (`frontend/console/` → `webui/console/index.html`, a Vite multi-page entry) have been migrated to React components; the previous vanilla-JS implementation has been removed.
 
 ### Cleaning dev caches (`start.bat clean`)
 
@@ -271,9 +271,9 @@ data/presets/          # Part presets (built-in mirror + user-created; clearing 
 ├── frontend/          # Frontend source (React 19 + Vite + TypeScript)
 │   ├── src/           #   React components / stores / bridge / i18n / styles
 │   ├── public/        #   fonts.css (@font-face declarations pointing at webui/assets/fonts)
-│   ├── legacy/        #   Old vanilla-JS implementation and home HTML (migration reference only)
+│   ├── console/       #   Log console entry (index.html → webui/console/index.html)
 │   └── scripts/       #   dev.mjs launcher (Vite dev server + Electron)
-├── webui/             # Frontend runtime dir: build output (index.html + static/) + assets/ + console/ log console window + css/theme.css, js/i18n.js (shared with the console)
+├── webui/             # Frontend runtime dir: build output (index.html + console/index.html + static/) + assets/
 ├── src/               # Core modules (bundle loading, compositing, export, cache, presets, nameplates, i18n, settings, update check, etc.)
 ├── i18n/              # Language packs (YAML: common + games/<game>; all 4 languages share the same key set)
 ├── builtin/           # Built-in part presets (shipped with the package, read-only)

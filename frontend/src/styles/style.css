@@ -3,7 +3,7 @@
    深色为默认，浅色通过 html[data-theme="light"] 切换
    ------------------------------------------------------------
    字体（@font-face）与主题变量（深浅配色 / 角色主题色）统一放在
-   theme.css：主界面与日志控制台（webui/console/）等独立窗口共用
+   theme.css：主界面与日志控制台（src/console → webui/console/）等独立窗口共用
    同一份变量，改字体/配色只需改那一处。
    ============================================================ */
 
@@ -331,7 +331,7 @@ img { -webkit-user-drag: none; }
 }
 .info-hero .note { color: var(--text-faint); font-size: 12px; margin-top: 4px; }
 
-/* ── 名片合成（首页卡片，见 webui/js/nameplate.js）──────────── */
+/* ── 名片合成（首页卡片，见 src/features/nameplate/NameplateCard.tsx）──────────── */
 .np-desc { font-size: 12px; color: var(--text-dim); line-height: 1.7; margin-bottom: 12px; }
 .np-setup { display: flex; flex-direction: column; gap: 10px; }
 .np-setup-hint { font-size: 12px; color: var(--text-dim); line-height: 1.7; }

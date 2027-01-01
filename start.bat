@@ -23,8 +23,11 @@ if not defined MCE_PYTHON (
     if not defined MCE_PYTHON set "MCE_PYTHON=python"
 )
 if exist "electron\node_modules\electron\dist\electron.exe" (
-    rem Frontend (React + Vite) is built into webui\index.html + webui\static\
-    if not exist "webui\index.html" (
+    rem Frontend (React + Vite) is built into webui\index.html + webui\console\index.html + webui\static\
+    set "MCE_MISSING=0"
+    if not exist "webui\index.html" set "MCE_MISSING=1"
+    if not exist "webui\console\index.html" set "MCE_MISSING=1"
+    if "!MCE_MISSING!"=="1" (
         echo  [MCE] Frontend build not found. Building frontend...
         where npm >nul 2>nul
         if errorlevel 1 (
@@ -36,7 +39,10 @@ if exist "electron\node_modules\electron\dist\electron.exe" (
         pushd frontend
         call npm run build
         popd
-        if not exist "webui\index.html" (
+        set "MCE_MISSING=0"
+        if not exist "webui\index.html" set "MCE_MISSING=1"
+        if not exist "webui\console\index.html" set "MCE_MISSING=1"
+        if "!MCE_MISSING!"=="1" (
             echo  [MCE] Frontend build failed. Run manually: cd frontend ^&^& npm install ^&^& npm run build
             pause
             goto :end
@@ -144,10 +150,10 @@ echo    start.bat                Electron mode (frameless + Aero Snap)
 echo    start.bat help           Show this help
 echo.
 echo  Frontend (React + Vite + TS, in frontend\)
-echo    start.bat auto-builds webui\index.html when missing
+echo    start.bat auto-builds webui\index.html + webui\console\ when missing
 echo    cd frontend ^&^& npm install             install frontend deps
 echo    cd frontend ^&^& npm run dev             Vite dev server + Electron (HMR)
-echo    cd frontend ^&^& npm run build           build to webui\ (index.html + static\)
+echo    cd frontend ^&^& npm run build           build to webui\ (index.html + console\ + static\)
 echo.
 echo  Cleanup:
 echo    start.bat clean [target ...]

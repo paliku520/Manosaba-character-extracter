@@ -30,6 +30,7 @@ webui/assets/fonts/SourceHanSerifSC.otf
 
 # ── 前端构建产物（frontend/ Vite 构建 → webui/）──
 webui/index.html
+webui/console/
 webui/fonts.css
 webui/static/
 

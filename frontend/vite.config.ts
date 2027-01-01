@@ -9,7 +9,7 @@ const repoRoot = path.resolve(frontendDir, '..');
 // 运行时静态资源目录：字体、图片、名片素材、日志控制台都在这里（Python 后端也读写 webui/assets）
 const webuiDir = path.join(repoRoot, 'webui');
 const webuiAssetsDir = path.join(webuiDir, 'assets');
-// 构建产物写回 webui/：webui/index.html + webui/static/（不覆盖 webui/assets 与 webui/console）
+// 构建产物写回 webui/：webui/index.html + webui/console/index.html + webui/static/（不覆盖 webui/assets）
 const outDir = webuiDir;
 const STATIC_URL_PREFIX = '/static/';
 
@@ -71,13 +71,17 @@ function webuiAssetsPlugin(): Plugin {
   };
 }
 
-/** 构建前清掉旧的带 hash 的 static/ 目录，避免历史产物堆积（webui/assets、webui/console 不受影响） */
+/**
+ * 构建前清掉旧的带 hash 的 static/ 目录与旧的控制台构建产物（webui/console/），
+ * 避免历史产物堆积（webui/assets 不受影响）。
+ */
 function cleanStaticPlugin(): Plugin {
   return {
     name: 'mce-clean-static',
     apply: 'build',
     buildStart() {
       fs.rmSync(path.join(outDir, 'static'), { recursive: true, force: true });
+      fs.rmSync(path.join(outDir, 'console'), { recursive: true, force: true });
     },
   };
 }
@@ -99,6 +103,14 @@ export default defineConfig({
     emptyOutDir: false,
     // 与 webui/assets 区分开，避免冲突
     assetsDir: STATIC_URL_PREFIX.replace(/^\/|\/$/g, ''),
+    // 多页面：主界面（frontend/index.html → webui/index.html）+ 独立日志控制台窗口
+    // （frontend/console/index.html → webui/console/index.html，与 Electron 的入口路径一致）
+    rollupOptions: {
+      input: {
+        main: path.join(frontendDir, 'index.html'),
+        console: path.join(frontendDir, 'console', 'index.html'),
+      },
+    },
     target: 'chrome120',
     sourcemap: false,
     chunkSizeWarningLimit: 1200,

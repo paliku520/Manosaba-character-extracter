@@ -415,7 +415,7 @@ def webui_assets_dir() -> Path:
     """`webui/assets` 目录 —— 本工具所有静态素材（字体、名片底板…）的统一存放处。
 
     注意：名片素材（底板 + 游戏原版字体）版权受限，不随发行包分发，由运行时提取到此处；
-    程序自带的 UI 字体（见 webui/css/theme.css 的 @font-face）仍随包分发。
+    程序自带的 UI 字体（见 frontend/public/fonts.css 的 @font-face）仍随包分发。
 
     定位顺序（命中即返回，均不存在时返回开发态路径）：
       1. 打包态：<exe 目录>/../webui/assets（Electron: resources/backend → resources/webui）
