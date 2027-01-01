@@ -92,9 +92,12 @@ On Windows, use the `start.bat` launcher in the repo root:
 
 ```bat
 start.bat                  :: Electron frameless window (default; native Aero Snap / drag / double-click maximize / edge resize)
-start.bat help             :: Show help
+start.bat help             :: Show help (aliases: -h, /?)
 start.bat clean [targets]  :: Remove temp files and build caches (see "Cleaning dev caches" below)
 ```
+
+- The launcher looks up the backend Python interpreter in this order: `MCE_PYTHON` env var → `.venv\Scripts\python.exe` → `venv\Scripts\python.exe` → `D:\Python\python.exe` → `python` on PATH.
+- If Electron is not installed, the script tells you to run `cd electron && npm install` first.
 
 **Install dependencies once before first run:**
 
@@ -103,7 +106,7 @@ pip install -r requirements.txt        # Python dependencies
 cd electron && npm install             # Electron dependencies
 ```
 
-> Alternatively launch manually: `cd electron && npm start`
+> Alternatively launch manually: `cd electron && npm start` (`electron/package.json` defines only the `start` script; `npm install` installs dependencies, and packaging is driven by the Python scripts under "Packaging as EXE", which invoke electron-builder — there are no other npm commands)
 >
 > `electron/.npmrc` points the Electron binary download at the `npmmirror` mirror (matching `electronDownload.mirror` in `electron-builder.yml`), so installation never needs to reach github.com and avoids download 404s / TLS certificate failures on restricted networks. npm 11 prints `Unknown project config "electron_mirror"` — a harmless notice; to use another mirror, set the `npm_config_electron_mirror` environment variable.
 
@@ -118,14 +121,26 @@ start.bat clean logs             :: only logs/*.log (other files in that folder 
 start.bat clean build            :: only the PyInstaller cache build/
 start.bat clean pycache          :: only __pycache__ / .pytest_cache
 start.bat clean dist             :: only the packaging output dist/
-start.bat clean all              :: everything above
+start.bat clean all              :: everything above (alias -a)
 start.bat clean temp logs build  :: targets can be combined with spaces
 ```
 
-- Target names are case-insensitive; an unknown target prints a hint with the usage.
+- Target names are case-insensitive; `clean` excludes `dist` by default; `all` and `-a` are equivalent.
+- An unknown target prints a hint pointing to `start.bat help`; help can also be triggered with `-h` or `/?`.
 - **User data is never touched**: `data/` (settings & presets), `output/` (exports), `builtin/` (built-in presets), `electron/node_modules`.
 - `__pycache__` is swept only in the repo's own `src/`, `scripts/`, `builtin/`, `i18n/` and the root, never inside `.venv` or `node_modules`.
 
+### Helper scripts
+
+```bat
+python scripts\screenshot.py                 :: headless-browser screenshot of docs/cover/cover.html → docs/cover/cover.png (default 1600×900 @2x)
+python scripts\screenshot.py --list-browsers :: list detected Edge / Chrome / Chromium browsers
+python scripts\screenshot.py --size 1920x1080 --scale 1 --out out.png --html page.html
+python src\generate_mask_mapping.py [temp_dir] [characters_dir]
+```
+
+- `screenshot.py` options: `--html` (default `docs/cover/cover.html`), `--out` (default `.png` next to the HTML with the same name), `--size WxH` (default `1600x900`; `*` / `,` separators also accepted), `--scale` (default `2`; output pixels = canvas × scale), `--query` (extra URL query string, default `fixed=1`; pass `""` to disable), `--wait` (virtual time budget in ms, default `3000`), `--timeout` (browser subprocess timeout in seconds, default `120`), `--browser`, `--keep-motion`, `--list-browsers`, `-v/--verbose`; the `CHROME_PATH` / `BROWSER_PATH` env vars can point to a browser
+- `generate_mask_mapping.py` regenerates each character's `mask_mapping.json` (development-only tool: the default game directory is hard-coded to the author's local `E:\...` path — pass your own `characters` directory; the `--dry` flag is parsed but not effective yet)
 
 ### Steps
 
@@ -198,9 +213,11 @@ data/presets/          # Part presets (built-in mirror + user-created; clearing 
 - Events `{"event":"name","payload":{...}}` (progress, preview images, update results, etc.)
 - stdout is reserved for the protocol; logs always go to stderr and into `logs/`
 
-**Extraction worker subprocess**
+**Backend process CLI modes (`backend.py`)**
 
-UnityPy extraction runs in a dedicated `backend.py --worker` subprocess (to avoid occasional freezes in the backend main process): it can be cancelled at any time (the subprocess is killed), and no output for 45 s or a total of 600 s is treated as a timeout with one automatic retry.
+- No arguments: the stdio JSON-RPC main process, launched by the Electron main process; stdout carries only the protocol, logs go to stderr and `logs/`
+- `--worker`: one-shot extraction worker subprocess running UnityPy extraction (character data / sprites / batch export / small-asset scan) to avoid occasional freezes in the backend main process; it can be cancelled at any time (the subprocess is killed), and no output for 45 s or a total of 600 s is treated as a timeout with one automatic retry
+- `--background-worker`: long-lived background preview subprocess (background / small-asset thumbnail warm-up and preview); processes are reused and discarded/recreated on cancellation or timeout
 
 **Environment variables (development / debugging)**
 
@@ -222,7 +239,7 @@ UnityPy extraction runs in a dedicated `backend.py --worker` subprocess (to avoi
 ├── src/               # Core modules (bundle loading, compositing, export, cache, presets, nameplates, i18n, settings, update check, etc.)
 ├── i18n/              # Language packs (YAML: common + games/<game>; all 4 languages share the same key set)
 ├── builtin/           # Built-in part presets (shipped with the package, read-only)
-├── scripts/           # PyInstaller packaging scripts
+├── scripts/           # Packaging scripts (PyInstaller / electron-builder) and HTML screenshot script (screenshot.py)
 ├── docs/              # English README, etc.
 ├── output/            # Output directory (generated at runtime)
 └── temp/              # Extraction cache (generated at runtime)
@@ -270,11 +287,13 @@ python scripts\build_electron_backend.py   # Build only the Python backend → d
 python scripts\build_electron.py            # One-click: backend + portable zip + installer Setup.exe
 ```
 
-- `build_electron.py` options: `--backend-only` / `--app-only` / `--zip-only` / `--installer-only` / `--no-clean` / `--clean-dist`
-- Optional `--company/--product/--description/--copyright` to pass version info to the backend exe (defaults to the `APP_*` constants in `scripts/version_info.py`)
+- `build_electron.py` mode flags (pick one; mutually exclusive): `--backend-only` backend only / `--app-only` app only (portable zip + installer) / `--zip-only` portable zip only / `--installer-only` installer Setup.exe only; the last three reuse the existing `dist/backend` and will tell you to run `--backend-only` first if it is missing
+- `build_electron.py` cleanup flags: `--no-clean` skips cleaning the `build/` cache; `--clean-dist` additionally cleans `dist/backend` (only effective when `--no-clean` is not given)
+- Both scripts accept version-info options: `--company` (`--c`) / `--product` (`--p`) / `--description` / `--copyright`, passed to the backend exe version info (defaults to the `APP_*` constants at the top of `scripts/version_info.py`)
 - Version is read automatically from `src/version.py` (artifacts `MCE-Setup-<version>.exe` / `MCE-<version>-win.zip` and the backend exe version info stay in sync; change the version in one place only)
+- After building, `build_electron_backend.py` verifies that `i18n/` and the built-in presets are bundled in the expected locations and aborts the build if missing
 - electron-builder config: `electron/electron-builder.yml` (requires electron/node_modules installed)
-- see `--help` for more options
+- see `--help` of each script for the full option list
 
 > **Asset copyright note**: the nameplate base plate and the game fonts are copyrighted assets and are
 > **neither committed to the repository nor shipped in release packages** (`electron-builder.yml` excludes

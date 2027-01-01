@@ -92,9 +92,12 @@ Windows 下直接使用仓库根目录的 `start.bat` 启动脚本：
 
 ```bat
 start.bat                  :: Electron 无边框窗口（默认，原生 Aero Snap / 拖动 / 双击最大化 / 边缘缩放）
-start.bat help             :: 显示帮助
+start.bat help             :: 显示帮助（别名：-h、/?）
 start.bat clean [目标...]  :: 清理临时文件与构建缓存（见下方「清理开发缓存」）
 ```
+
+- 启动脚本按以下顺序查找后端 Python 解释器：环境变量 `MCE_PYTHON` → `.venv\Scripts\python.exe` → `venv\Scripts\python.exe` → `D:\Python\python.exe` → PATH 中的 `python`。
+- 未安装 Electron 时脚本会提示先执行 `cd electron && npm install`。
 
 **首次运行前需安装依赖**：
 
@@ -103,7 +106,7 @@ pip install -r requirements.txt        # Python 依赖
 cd electron && npm install             # Electron 依赖
 ```
 
-> 也可手动启动：`cd electron && npm start`
+> 也可手动启动：`cd electron && npm start`（`electron/package.json` 仅定义了 `start` 这一个脚本；打包与安装器由下方「打包为 EXE」的 Python 脚本调用 electron-builder 完成，没有其它 npm 命令）
 >
 > `electron/.npmrc` 已把 Electron 二进制下载镜像指向 `npmmirror`（与 `electron-builder.yml` 的 `electronDownload.mirror` 一致），安装时无需访问 github.com，可避免国内网络下的下载 404 / TLS 证书校验失败。npm 11 会提示 `Unknown project config "electron_mirror"`，属正常无害提醒；如需换源，设置环境变量 `npm_config_electron_mirror` 即可覆盖。
 
@@ -118,13 +121,26 @@ start.bat clean logs             :: 只清日志 logs/*.log（该目录下其它
 start.bat clean build            :: 只清 PyInstaller 构建缓存 build/
 start.bat clean pycache          :: 只清 __pycache__ / .pytest_cache
 start.bat clean dist             :: 只清打包产物 dist/
-start.bat clean all              :: 以上全部
+start.bat clean all              :: 以上全部（别名 -a）
 start.bat clean temp logs build  :: 目标可空格组合
 ```
 
-- 目标名大小写不敏感，未知目标会给出提示并列出用法。
+- 目标名大小写不敏感；`clean` 默认不含 `dist`；`all` 与 `-a` 等价。
+- 未知目标会给出提示并指向 `start.bat help`；帮助也可用 `-h` 或 `/?` 触发。
 - **不碰用户数据**：`data/`（设置与预设）、`output/`（导出结果）、`builtin/`（内置预设）、`electron/node_modules`。
 - `__pycache__` 只扫描仓库自身的 `src/`、`scripts/`、`builtin/`、`i18n/` 与根目录，不会进入 `.venv`、`node_modules`。
+
+### 辅助脚本
+
+```bat
+python scripts\screenshot.py                 :: 无头浏览器截封面 docs/cover/cover.html → docs/cover/cover.png（默认 1600×900 @2x）
+python scripts\screenshot.py --list-browsers :: 查看本机检测到的 Edge / Chrome / Chromium
+python scripts\screenshot.py --size 1920x1080 --scale 1 --out out.png --html page.html
+python src\generate_mask_mapping.py [temp_dir] [characters_dir]
+```
+
+- `screenshot.py` 参数：`--html`（默认 `docs/cover/cover.html`）、`--out`（默认与 HTML 同目录同名的 `.png`）、`--size 宽x高`（默认 `1600x900`，也接受 `*` / `,` 分隔）、`--scale`（默认 `2`，出图像素 = 画布 × 倍率）、`--query`（附加 URL 查询串，默认 `fixed=1`，传 `""` 关闭）、`--wait`（虚拟时间预算，毫秒，默认 `3000`）、`--timeout`（浏览器子进程超时，秒，默认 `120`）、`--browser`、`--keep-motion`、`--list-browsers`、`-v/--verbose`；可用环境变量 `CHROME_PATH` / `BROWSER_PATH` 指定浏览器
+- `generate_mask_mapping.py` 重新生成角色 `mask_mapping.json`（开发期工具：默认游戏目录写死为本机 `E:\...` 路径，运行前请传入自己的 `characters` 目录；`--dry` 参数目前仅解析、尚未生效）
 
 
 ### 使用步骤
@@ -198,9 +214,11 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 - 事件 `{"event":"name","payload":{...}}`（进度、预览图、更新结果等）
 - stdout 专供协议，日志一律走 stderr 并写入 `logs/`
 
-**提取 worker 子进程**
+**后端进程命令行模式（`backend.py`）**
 
-UnityPy 提取在 `backend.py --worker` 独立子进程中执行（避免后端主进程偶发卡死）：支持随时取消（终止子进程），无输出 45 秒或总耗时 600 秒判定超时并自动重试一次。
+- 无参数：stdio JSON-RPC 主进程，由 Electron 主进程启动；stdout 专供协议，日志写 stderr 并写入 `logs/`
+- `--worker`：一次性提取工作子进程，UnityPy 提取（角色数据 / 精灵 / 批量导出 / 小素材扫描）在此执行（避免后端主进程偶发卡死）：支持随时取消（终止子进程），无输出 45 秒或总耗时 600 秒判定超时并自动重试一次
+- `--background-worker`：常驻后台预览子进程（背景 / 小素材缩略图预热与预览），进程复用；取消或超时后丢弃并重建
 
 **环境变量（开发 / 调试用）**
 
@@ -222,7 +240,7 @@ UnityPy 提取在 `backend.py --worker` 独立子进程中执行（避免后端�
 ├── src/               # 核心模块（bundle 加载、合成、导出、缓存、预设、名片、i18n、设置、更新检查等）
 ├── i18n/              # 语言包（YAML：common 通用 + games/<游戏>，4 语言键集合一致）
 ├── builtin/           # 内置部件组合预设（随包分发，只读）
-├── scripts/           # PyInstaller 打包脚本
+├── scripts/           # 打包脚本（PyInstaller / electron-builder）与 HTML 截图脚本（screenshot.py）
 ├── docs/              # 英文 README 等
 ├── output/            # 输出目录（程序生成）
 └── temp/              # 提取缓存（程序生成）
@@ -270,11 +288,13 @@ python scripts\build_electron_backend.py   # 仅打后端 → dist/backend/
 python scripts\build_electron.py            # 一键：后端 + 绿色版 zip + 安装版 Setup.exe
 ```
 
-- `build_electron.py` 可选参数：`--backend-only` / `--app-only` / `--zip-only` / `--installer-only` / `--no-clean` / `--clean-dist`
-- 可选 `--company/--product/--description/--copyright` 透传给后端 exe 版本信息（默认用 `scripts/version_info.py` 顶部 `APP_*` 常量）
+- `build_electron.py` 模式参数（四选一，互斥）：`--backend-only` 只打后端 / `--app-only` 只打应用（绿色版 + 安装版）/ `--zip-only` 只打绿色版 zip / `--installer-only` 只打安装版 Setup.exe；后三者复用已有 `dist/backend`，缺失时会提示先跑 `--backend-only`
+- `build_electron.py` 清理参数：`--no-clean` 跳过清理 `build/` 构建缓存；`--clean-dist` 额外清理 `dist/backend`（仅在未指定 `--no-clean` 时生效）
+- 两个脚本均支持版本信息参数：`--company`（`--c`）/ `--product`（`--p`）/ `--description` / `--copyright`，透传给后端 exe 的版本信息（默认用 `scripts/version_info.py` 顶部的 `APP_*` 常量）
 - 版本号自动取自 `src/version.py`（产物名 `MCE-Setup-<版本>.exe` / `MCE-<版本>-win.zip` 与后端 exe 版本信息均自动同步，改版本只改这一处）
+- `build_electron_backend.py` 打包完成后会校验 `i18n/` 与内置预设是否随包落位，缺失即中断打包
 - electron-builder 配置见 `electron/electron-builder.yml`（需先安装 electron 目录的 node_modules）
-- 更多参数见 `--help`
+- 完整参数见各自 `--help`
 
 > **素材版权说明**：名片底板与游戏字体为版权受限素材，**不进仓库、也不进发行包**
 > （`electron-builder.yml` 已在 `extraResources` 中排除 `webui/assets/nameplate/` 与三个游戏字体）。
