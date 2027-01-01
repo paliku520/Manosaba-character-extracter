@@ -3,12 +3,14 @@
 [![English](https://img.shields.io/badge/English-README-blue)](/docs/README.en.md) 
 [![中文(简体)](https://img.shields.io/badge/中文(简体)-README-red)](/README.md)
 
+![封面：Manosaba Character Extractor 界面与角色立绘](docs/cover/cover.png)
+
 **使用前请务必阅读：[完整免责声明](DISCLAIMER.md)**
 
 从游戏「魔法少女的魔女审判」(manosaba) 的 Unity bundle 中提取角色精灵：自动检测组件数据、直接导出精灵或拼接完整立绘，还可按游戏原版排版合成角色名片，并支持分类浏览导出背景与各类小素材。界面为 **Electron 无边框窗口**，核心逻辑由 **Python 后端**（子进程 + stdio JSON-RPC）承担。
 
 ## 相关项目
->- **[Manosaba-Library](https://github.com/QwQSakuya/Manosaba-Library)** —— 同为《魔法少女的魔女审判》社区的项目，是一个玩家自发的非官方资料站，收录剧情节点图谱、证物图鉴、CG画廊、语音音乐与全素材库索引，并支持在线立绘预览。
+>- **[Manosaba-Library](https://github.com/QwQSakuya/Manosaba-Library)** —— 同为《魔法少女的魔女审判》社区的非官方同人资料站「大魔女图书馆」：含剧情图谱与台词回放、互动审判、素材库、立绘工坊、台词生成器等，纯网页免安装，支持简繁日英四语言。
 >- **[paliku520/Manosaba-nameplate-maker](https://github.com/paliku520/Manosaba-nameplate-maker)** —— 从本项目「名片合成」功能剥离出的**纯静态名片合成器**，**开箱即用**：纯静态页面（HTML + CSS + 原生 JavaScript），无需安装、无需后端与构建步骤，也没有外部 CDN 依赖，用浏览器打开即可在 Canvas 中完成合成。
 
 ## 功能

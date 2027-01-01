@@ -3,12 +3,14 @@
 [![English](https://img.shields.io/badge/English-README-blue)](/docs/README.en.md)
 [![中文(简体)](https://img.shields.io/badge/中文(简体)-README-red)](/README.md)
 
+![Cover: Manosaba Character Extractor UI and character illustration](cover/cover.png)
+
 **Please read before use: [Full Disclaimer](../DISCLAIMER.md)**
 
 Extract character sprites from Unity bundle files of the game **"Magical Girl Witch Trials" (Manosaba)**: auto-detect component data, export sprites directly, composite full illustrations, render character nameplates in the game's original layout, and browse/export backgrounds & various small assets by category. The UI is an **Electron frameless window**, with core logic handled by a **Python backend** (child process + stdio JSON-RPC).
 
 ## Related Projects
->- **[Manosaba-Library](https://github.com/QwQSakuya/Manosaba-Library)** — Another project from the "Magical Girl's Witch Trial" community, it's a fan-made unofficial resource site that collects story node maps, evidence compendiums, CG galleries, voice and music files, and a full material library index, with support for online character illustration previews.
+>- **[Manosaba-Library](https://github.com/QwQSakuya/Manosaba-Library)** — An unofficial fan resource site from the "Magical Girl's Witch Trial" community, "Great Witch's Library": story atlas & dialogue playback, interactive trials, asset galleries, portrait studio, dialogue generator and more; pure web with no install, in four languages.
 >- **[paliku520/Manosaba-nameplate-maker](https://github.com/paliku520/Manosaba-nameplate-maker)** — A **pure static nameplate compositor** extracted from this project's "Nameplate Compositing" feature, and it **works out of the box**: a pure static page (HTML + CSS + vanilla JavaScript) with no installation, backend, build step or external CDN dependency — just open it in a browser and compose right in Canvas.
 
 ## Features
