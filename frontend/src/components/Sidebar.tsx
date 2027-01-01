@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { call } from '../bridge/api';
 import { useT } from '../i18n/i18n';
 import { appStore, switchTab } from '../store/appStore';
-import { charlistStore, sortedCharNames } from '../store/charlistStore';
+import { charlistStore, groupCharNames, sortedCharNames } from '../store/charlistStore';
+import { charAvatarUrl, resolveCharAvatar } from '../features/charlist/charAvatars';
 import { partsStore } from '../store/partsStore';
 import { useCharName } from '../hooks/useCharName';
 import { onCharClick, onLoadClick } from '../features/charlist/charlistActions';
@@ -38,15 +39,14 @@ export function Sidebar() {
   const statusCls = 'status' + (status.busy ? ' busy' : '') + (status.error ? ' error' : '');
   const statusText = status.text || t('app.status.ready');
 
-  // 角色列表：排序 + 搜索过滤（同时匹配原始 bundle 名与本地化显示名）
+  // 角色列表：排序 + 搜索过滤（同时匹配原始 bundle 名与本地化显示名）→ 按角色类型分组
   const names = sortedCharNames(bundles);
   const q = search.trim().toLowerCase();
-  const items = names
-    .map((name, i) => ({ name, index: i + 1, shown: charName(name) }))
-    .filter(
-      (it) =>
-        !q || it.name.toLowerCase().includes(q) || it.shown.toLowerCase().includes(q),
-    );
+  const matched = names.filter(
+    (name) => !q || name.toLowerCase().includes(q) || charName(name).toLowerCase().includes(q),
+  );
+  const groups = groupCharNames(matched);
+  const noMatch = names.length > 0 && matched.length === 0;
 
   const onOpenOutput = () => {
     void call('open_output');
@@ -154,32 +154,72 @@ export function Sidebar() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <ul id="char-list" className="char-list" role="listbox">
+        <ul id="char-list" className="char-list" role="listbox" aria-label={t('left.char_list_title')}>
           {names.length === 0 ? (
-            <li
-              className="char-empty"
-              style={{ color: 'var(--text-faint)', fontSize: 12, padding: 10, textAlign: 'center' }}
-            >
-              {t('left.char_search')}
-            </li>
+            <li className="char-empty">{t('left.char_empty')}</li>
+          ) : noMatch ? (
+            <li className="char-empty">{t('left.char_no_match')}</li>
           ) : (
-            items.map((it) => (
-              <li
-                key={it.name}
-                className={'char-item' + (it.name === currentName ? ' active' : '')}
-                data-name={it.name}
-                onClick={() => void onCharClick(it.name)}
-                onContextMenu={(e) => {
-                  // 彩蛋：noah 组件选择界面右键 leia → 长矛彩蛋
-                  if (it.name !== 'leia') return;
-                  if (!spearEasterAvailable()) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  startSpearEaster();
-                }}
-              >
-                <span className="char-avatar">{it.index}</span>
-                <span className="char-name">{it.shown}</span>
+            groups.map((group) => (
+              <li key={group.rank} className="char-group" role="presentation">
+                <div className="char-group-title">
+                  <span className="char-group-label">{t(group.titleKey)}</span>
+                  <span className="char-group-line" aria-hidden="true" />
+                  <span className="char-group-count">{group.names.length}</span>
+                </div>
+                <ul className="char-group-items" role="group" aria-label={t(group.titleKey)}>
+                  {group.names.map((name) => {
+                    const shown = charName(name);
+                    const avatar = resolveCharAvatar(name);
+                    const active = name === currentName;
+                    const initial = Array.from(shown.trim())[0] ?? '?';
+                    return (
+                      <li
+                        key={name}
+                        className={'char-item' + (active ? ' active' : '')}
+                        data-name={name}
+                        role="option"
+                        aria-selected={active}
+                        style={
+                          avatar.color
+                            ? ({ '--char-color': avatar.color } as CSSProperties)
+                            : undefined
+                        }
+                        onClick={() => void onCharClick(name)}
+                        onContextMenu={(e) => {
+                          // 彩蛋：noah 组件选择界面右键 leia → 长矛彩蛋
+                          if (name !== 'leia') return;
+                          if (!spearEasterAvailable()) return;
+                          e.preventDefault();
+                          e.stopPropagation();
+                          startSpearEaster();
+                        }}
+                      >
+                        <span
+                          className={
+                            'char-avatar' + (avatar.key ? '' : ' is-placeholder')
+                          }
+                        >
+                          <span className="char-avatar-frame">
+                            {avatar.key ? (
+                              <img
+                                className="char-avatar-img"
+                                src={charAvatarUrl(avatar.key)}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                draggable={false}
+                              />
+                            ) : (
+                              <span className="char-avatar-letter">{initial}</span>
+                            )}
+                          </span>
+                        </span>
+                        <span className="char-name">{shown}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </li>
             ))
           )}

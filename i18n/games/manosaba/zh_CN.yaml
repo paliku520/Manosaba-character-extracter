@@ -73,6 +73,13 @@ char:
   warden: "典狱长"
   yuki: "月代雪"
 
+# 角色列表分组标题
+char_group:
+  main: "主要角色"
+  jailer: "看守与典狱长"
+  creature: "魔女化"
+  remains: "残骸"
+
 # 角色主题色（覆盖 common 的 settings 下的 accent_*）
 settings:
   accent_alisa: "紫藤亚里沙（红）"

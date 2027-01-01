@@ -210,6 +210,8 @@ lang:
 left:
   char_list_title: "JIO Lisuto"
   char_search: "AnxAn JIO…"
+  char_empty: "Loadeh Coa Tain → JIO Lisuto"
+  char_no_match: "Nii JIO matched"
   check_update: "AnxAn Toim"
   clear_cache: "Ca-nay temp Ge-mon"
   clear_cache_confirm_msg: "Ca-nay Alte temp Ge-mon?\n\nNext JIO Loadeh need neYO cOnzAI."

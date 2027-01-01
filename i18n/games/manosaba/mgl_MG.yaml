@@ -75,6 +75,13 @@ char:
   warden: "warden"
   yuki: "Tsukishiro Yuki"
 
+# Character list group titles
+char_group:
+  main: "Main JIO"
+  jailer: "Jailer & Warden"
+  creature: "ievil JIO"
+  remains: "En-NOte"
+
 settings:
   accent_alisa: "Alisa (Red)"
   accent_anan: "Anan (Violet)"

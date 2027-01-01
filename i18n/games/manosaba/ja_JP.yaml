@@ -73,6 +73,13 @@ char:
   warden: "ゴクチョー"
   yuki: "月代ユキ"
 
+# キャラクターリストのグループ見出し
+char_group:
+  main: "キャラクター"
+  jailer: "看守・ゴクチョー"
+  creature: "魔女化"
+  remains: "なれはて"
+
 # キャラ別テーマカラー（common の settings.accent_* を上書き）
 settings:
   accent_alisa: "紫藤アリサ（赤）"

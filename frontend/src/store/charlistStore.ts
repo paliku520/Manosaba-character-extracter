@@ -31,6 +31,29 @@ export function sortedCharNames(bundles: Record<string, string>): string[] {
   });
 }
 
+/** 角色列表分组（顺序与 charTypeRank 一致）：i18n 标题键 + 组内排序后的角色名 */
+export interface CharGroup {
+  rank: number;
+  titleKey: string;
+  names: string[];
+}
+
+const CHAR_GROUP_TITLES: Array<{ rank: number; titleKey: string }> = [
+  { rank: 0, titleKey: 'char_group.main' },
+  { rank: 1, titleKey: 'char_group.jailer' },
+  { rank: 2, titleKey: 'char_group.creature' },
+  { rank: 3, titleKey: 'char_group.remains' },
+];
+
+/** 按 charTypeRank 把（已过滤的）角色名分组，空组不保留；组内、组间顺序沿用 sortedCharNames */
+export function groupCharNames(names: string[]): CharGroup[] {
+  const groups: CharGroup[] = CHAR_GROUP_TITLES.map((g) => ({ ...g, names: [] }));
+  for (const group of groups) {
+    group.names = names.filter((name) => charTypeRank(name) === group.rank);
+  }
+  return groups.filter((g) => g.names.length > 0);
+}
+
 /** 当前语言下的本地化角色名（char.* 键缺失时回退原始文件名）；「显示原始文件名」开启时直接用原名 */
 export function charDisplayName(name: string, showOriginal?: boolean): string {
   if (!name) return name;

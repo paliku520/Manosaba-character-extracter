@@ -73,6 +73,13 @@ char:
   warden: "warden"
   yuki: "Tsukishiro Yuki"
 
+# Character list group titles
+char_group:
+  main: "Main Characters"
+  jailer: "Jailer & Warden"
+  creature: "Witch Forms"
+  remains: "Remains"
+
 # Per-character accent colors (override common settings.accent_*)
 settings:
   accent_alisa: "Alisa (Red)"

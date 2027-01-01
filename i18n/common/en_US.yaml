@@ -207,6 +207,8 @@ lang:
 left:
   char_list_title: "Character List"
   char_search: "Search characters…"
+  char_empty: "Load the game directory to list characters"
+  char_no_match: "No matching characters"
   check_update: "Check for Updates"
   clear_cache: "Clear Cache"
   clear_cache_confirm_msg: "Clear all temporary cache files?\n\nNext character load will need to re-extract data."

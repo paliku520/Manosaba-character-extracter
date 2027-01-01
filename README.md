@@ -31,6 +31,7 @@
 **提取与合成**
 
 - **智能检测** — 自动识别组件数据：无组件可预览/直接导出，有组件可导出或拼接
+- **角色列表** — 按 主要角色 / 看守与典狱长 / 魔女化 / 残骸 分组，头像取自游戏内角色立绘（Profile 头像 / 角色立绘裁头），选中行按角色主题色高亮
 - **角色立绘拼接** — 按部件位置、深度与剪切蒙版合成完整立绘，支持分类、缩略图；Normal / Multiply / Screen / Overlay / Softlight 五种混合模式还原原作效果
 - **精灵预览** — 无组件角色一键预览全部精灵，勾选导出
 - **部件管理** — 搜索、自然排序、分组折叠、一键全选、快速勾选 ClippingMask 部件、点击复制名称
@@ -169,6 +170,7 @@ start.bat clean temp logs build  :: 目标可空格组合
 python scripts\screenshot.py --scale 1 --size 1280x720 --query "" :: 重新生成 README 封面（docs/cover/cover.png，1280×720，约 1 MB）
 python scripts\screenshot.py --list-browsers :: 查看本机检测到的 Edge / Chrome / Chromium
 python scripts\screenshot.py --size 1920x1080 --scale 1 --out out.png --html page.html
+python scripts\extract_char_avatars.py [游戏目录]  :: 重新提取角色列表头像到 webui/assets/chars/（详见 docs/charlist.md）
 python src\generate_mask_mapping.py [temp_dir] [characters_dir]
 ```
 

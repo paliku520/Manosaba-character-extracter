@@ -207,6 +207,8 @@ lang:
 left:
   char_list_title: "角色列表"
   char_search: "搜索角色…"
+  char_empty: "加载游戏目录后在此显示角色"
+  char_no_match: "没有匹配的角色"
   check_update: "检查更新"
   clear_cache: "清除缓存文件夹"
   clear_cache_confirm_msg: "确定要清除所有临时缓存文件吗？\n\n下次加载角色时需要重新提取数据。"

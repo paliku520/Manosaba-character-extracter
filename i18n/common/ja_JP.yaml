@@ -206,6 +206,8 @@ lang:
 left:
   char_list_title: "キャラクターリスト"
   char_search: "キャラクターを検索…"
+  char_empty: "ゲームディレクトリを読み込むとキャラクターが表示されます"
+  char_no_match: "一致するキャラクターがいません"
   check_update: "更新を確認"
   clear_cache: "キャッシュフォルダをクリア"
   clear_cache_confirm_msg: "すべての一時キャッシュファイルを削除しますか？\n\n次回キャラクターを読み込む際にデータを再抽出する必要があります。"
