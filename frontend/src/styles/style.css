@@ -1613,39 +1613,211 @@ body.spear-lock * {
   cursor: url('../assets/EasterEgg/simple_spear/simple_spear_cursor.png') 1 2, auto !important;
 }
 
-/* 启动加载界面（splash） */
+/* 启动加载界面（splash）：随机游戏背景虚化 + 压暗遮罩 + 暗角 + 主题色光晕
+   外观参数集中在 #splash 的局部 CSS 变量（--splash-*），背景图由 Splash.tsx 每次启动随机选取。 */
 #splash {
+  --splash-bg-scale: 1;
+  --splash-bg-x: 50%;
+  --splash-bg-y: 50%;
+  --splash-bg-blur: 7.5px;
+  --splash-bg-brightness: 0.51;
+  --splash-bg-saturate: 1;
+  --splash-veil: 0.35;
+  --splash-vignette: 0.23;
+  --splash-veil-color: 4, 8, 14;
+  --splash-glow: 0.06;
+  --splash-glow-size: 330px;
+  --splash-logo-w: 22.5vw;
+  --splash-offset-y: 0px;
+  --splash-logo-shadow: 0.79;
+  --splash-rule-w: 320px;
+  --splash-rule-glow: 0.55;
+  --splash-subtitle-size: 15.5px;
+  --splash-subtitle-tracking: 0.41em;
+  --splash-subtitle-opacity: 0.85;
+  --splash-bar-w: 225px;
+  --splash-bar-h: 4px;
+  --splash-bar-dur: 2s;
+  --splash-bar-seg: 50;
+  --splash-text-size: 12.5px;
+  --splash-text-opacity: 0.72;
+  --splash-text: #eef4fb;
+
   position: fixed; inset: 0; z-index: 2147483001;
   display: flex; align-items: center; justify-content: center;
-  background: var(--bg);
+  overflow: hidden;
+  background: #060a10;
+  color: var(--splash-text);
+  opacity: 1;
+  transition: opacity .6s ease;
 }
-#splash.hide { opacity: 0; pointer-events: none; transition: opacity .6s ease; }
-.splash-inner { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-/* 启动 Logo：游戏标题图（横版），按窗口实际大小缩放，保持原始高宽比；无边框/圆角/阴影。
-   宽度 = min(40vw, 高度换算宽度)：宽度随窗口实际宽度等比例缩放（40vw，约占窗口宽 4 成）；
-   同时以窗口高度为上限——预留下方副标题/进度条/文案约 240px 后，再按图片宽高比(≈1.7)换算成宽度上限，
-   保证窗口较矮/超宽时 Logo 不超高溢出，始终整体适配当前窗口且不显得过大。 */
+#splash.hide { opacity: 0; pointer-events: none; }
+
+/* 背景层：覆盖整个视口（外扩 8% 避免模糊后边缘透底），blur/brightness/saturate 由变量控制 */
+.splash-bg {
+  position: absolute; inset: -8%;
+  background-size: cover;
+  background-position: var(--splash-bg-x) var(--splash-bg-y);
+  background-repeat: no-repeat;
+  filter: blur(var(--splash-bg-blur)) brightness(var(--splash-bg-brightness)) saturate(var(--splash-bg-saturate));
+  transform: scale(var(--splash-bg-scale));
+  transform-origin: center;
+  will-change: transform, filter;
+  pointer-events: none;
+  animation: splash-bg-drift 18s ease-out both;
+}
+@keyframes splash-bg-drift {
+  from { transform: scale(var(--splash-bg-scale)); }
+  to   { transform: scale(calc(var(--splash-bg-scale) * 1.06)); }
+}
+
+/* 遮罩层：径向暗角 + 上下压暗渐变，保证 Logo 与文案始终可读 */
+.splash-veil {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(115% 95% at 50% 46%,
+      rgba(var(--splash-veil-color), 0) 0%,
+      rgba(var(--splash-veil-color), calc(var(--splash-vignette) * 0.35)) 52%,
+      rgba(var(--splash-veil-color), var(--splash-vignette)) 100%),
+    linear-gradient(180deg,
+      rgba(var(--splash-veil-color), calc(var(--splash-veil) * 0.85)) 0%,
+      rgba(var(--splash-veil-color), var(--splash-veil)) 55%,
+      rgba(var(--splash-veil-color), calc(var(--splash-veil) + 0.08)) 100%);
+}
+
+/* 主题色光晕：位于 Logo 后方，随 --accent 与主题切换联动 */
+.splash-glow {
+  position: absolute; left: 50%; top: 44%;
+  width: var(--splash-glow-size); height: var(--splash-glow-size);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--accent) 60%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 25%, transparent) 45%,
+    transparent 100%);
+  opacity: var(--splash-glow);
+  mix-blend-mode: screen;
+  filter: blur(8px);
+}
+
+.splash-inner {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center;
+  gap: 16px;
+  padding: 0 24px;
+  text-align: center;
+  transform: translateY(var(--splash-offset-y));
+  transition: opacity .5s ease, transform .6s ease;
+}
+#splash.hide .splash-inner {
+  opacity: 0;
+  transform: translateY(calc(var(--splash-offset-y) - 8px)) scale(1.025);
+}
+
+/* 启动 Logo：游戏标题图（横版），宽度 = min(变量给定宽度, 高度换算上限)；
+   上限以窗口高度预留下方副标题/进度条/文案约 280px 后按图片宽高比(≈1.67)换算，
+   保证窗口较矮/超宽时 Logo 不超高溢出。 */
 .splash-logo {
-  width: min(20vw, calc((100vh - 240px) * 1.7));
+  display: block;
+  width: min(var(--splash-logo-w), calc((100vh - 280px) * 1.67));
   height: auto;
+  max-width: none;
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, var(--splash-logo-shadow)));
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: splash-logo-in .85s cubic-bezier(.22, 1, .36, 1) both;
 }
+@keyframes splash-logo-in {
+  from { opacity: 0; transform: translateY(16px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 主题色分隔线：宽度由 --splash-rule-w 控制，发光强度由 --splash-rule-glow 控制 */
+.splash-rule {
+  width: var(--splash-rule-w);
+  max-width: 72vw;
+  height: 1px;
+  background: linear-gradient(90deg, transparent,
+    color-mix(in srgb, var(--accent) 80%, #fff) 50%, transparent);
+  box-shadow: 0 0 calc(16px * var(--splash-rule-glow)) color-mix(in srgb, var(--accent) 75%, transparent);
+  opacity: calc(0.25 + var(--splash-rule-glow) * 0.75);
+  transform-origin: center;
+  animation: splash-rule-in .8s cubic-bezier(.22, 1, .36, 1) .15s both;
+}
+@keyframes splash-rule-in {
+  from { transform: scaleX(0); opacity: 0; }
+  to   { transform: scaleX(1); opacity: calc(0.25 + var(--splash-rule-glow) * 0.75); }
+}
+
 .splash-subtitle {
-  font-size: 20px;
+  font-size: var(--splash-subtitle-size);
   font-weight: 600;
-  letter-spacing: 2px;
-  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: var(--splash-subtitle-tracking);
+  /* 抵消末字字距造成的右侧留白，保持视觉居中 */
+  padding-left: var(--splash-subtitle-tracking);
+  color: rgba(238, 244, 251, var(--splash-subtitle-opacity));
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .55);
+  animation: splash-fade-in .7s ease .22s both;
 }
+
 .splash-bar {
-  width: 220px; height: 6px; border-radius: 3px; overflow: hidden;
-  background: color-mix(in srgb, var(--text-faint) 18%, transparent);
-  border: 1px solid var(--border-strong);
+  width: var(--splash-bar-w);
+  max-width: 64vw;
+  height: var(--splash-bar-h);
+  border-radius: 999px;
+  overflow: hidden;
+  position: relative;
+  background: rgba(255, 255, 255, .13);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), 0 6px 20px rgba(0, 0, 0, .35);
+  animation: splash-fade-in .7s ease .3s both;
 }
-.splash-bar-fill {
-  height: 100%; width: 0%; border-radius: 3px;
-  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff));
-  transition: width .3s ease;
+/* 不定态滚动条：一段高光滑块在轨道内从左到右无限循环（两端渐隐），加载完成由外层淡出 */
+.splash-bar-thumb {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: calc(var(--splash-bar-seg) * 1%);
+  border-radius: inherit;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--accent) 40%, transparent),
+    color-mix(in srgb, var(--accent) 70%, #fff) 55%,
+    color-mix(in srgb, var(--accent) 40%, transparent));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  will-change: transform, opacity;
+  animation: splash-bar-loop var(--splash-bar-dur) cubic-bezier(.5, 0, .5, 1) infinite;
 }
-.splash-text { font-size: 13px; color: var(--text-dim); }
+@keyframes splash-bar-loop {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { transform: translateX(calc(10000% / var(--splash-bar-seg))); opacity: 0; }
+}
+
+.splash-text {
+  font-size: var(--splash-text-size);
+  letter-spacing: .08em;
+  color: var(--splash-text);
+  opacity: var(--splash-text-opacity);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .5);
+  animation:
+    splash-text-in .7s ease .38s both,
+    splash-breathe 2.4s ease-in-out 1.3s infinite alternate;
+}
+@keyframes splash-text-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: var(--splash-text-opacity); transform: translateY(0); }
+}
+@keyframes splash-breathe {
+  from { opacity: calc(var(--splash-text-opacity) * .55); }
+  to   { opacity: var(--splash-text-opacity); }
+}
+
+@keyframes splash-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* 禁用界面动画（低配 GPU 提速）：去除淡入/过渡/位移动画，元素状态瞬间切换 */
 /* 注意：隐藏型元素（如未打开的下拉/彩蛋图）依赖自身 opacity/visibility 状态，勿用 visibility 覆盖 */
