@@ -333,6 +333,16 @@ python scripts\build_electron.py            # One-click: backend + portable zip 
 - electron-builder config: `electron/electron-builder.yml` (requires electron/node_modules installed)
 - see `--help` of each script for the full option list
 
+### Version Management
+```bash
+python scripts\version.py                     # show current versions and consistency
+python scripts\version.py bump patch          # semantic bump: major / minor / patch / preview / hotfix / release
+python scripts\version.py 1.3.2               # set an explicit version (or `set 1.3.2`; add `--dry-run` to preview only)
+python scripts\version.py check               # check only; exits 1 on mismatch
+```
+
+- `src/version.py` is the single source of truth. The script syncs `package.json` / `package-lock.json` under `electron/` and `frontend/`; it only writes files (no git actions) and prints suggested `git add` / `commit` / `tag` commands
+
 > **Asset copyright note**: the nameplate base plate and the game fonts are copyrighted assets and are
 > **neither committed to the repository nor shipped in release packages** (`electron-builder.yml` excludes
 > `webui/assets/nameplate/` and the three game fonts from `extraResources`). End users must extract them

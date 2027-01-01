@@ -334,6 +334,16 @@ python scripts\build_electron.py            # 一键：后端 + 绿色版 zip + 
 - electron-builder 配置见 `electron/electron-builder.yml`（需先安装 electron 目录的 node_modules）
 - 完整参数见各自 `--help`
 
+### 版本号管理
+```bash
+python scripts\version.py                     # 查看各文件版本与一致性
+python scripts\version.py bump patch          # 语义化递增：major / minor / patch / preview / hotfix / release
+python scripts\version.py 1.3.2               # 设置指定版本（也可写 `set 1.3.2`；加 `--dry-run` 仅预览）
+python scripts\version.py check               # 仅校验，不一致时退出码 1
+```
+
+- 版本号唯一数据源为 `src/version.py`，脚本自动同步 `electron/`、`frontend/` 下的 `package.json` 与 `package-lock.json`；只改文件不执行 git 操作，改完会打印建议的 `git add` / `commit` / `tag` 命令
+
 > **素材版权说明**：名片底板与游戏字体为版权受限素材，**不进仓库、也不进发行包**
 > （`electron-builder.yml` 已在 `extraResources` 中排除 `webui/assets/nameplate/` 与三个游戏字体）。
 > 最终用户需在应用内「一键提取素材」自行提取；程序自带 UI 字体与其余页面资源照常打包。
