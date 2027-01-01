@@ -81,7 +81,7 @@ Extract character sprites from Unity bundle files of the game **"Magical Girl Wi
 ## Requirements
 
 - **Python 3.10+**: `pip install -r requirements.txt`
-- **Node.js 18+**: `cd electron && npm install`
+- **Node.js 20.19+ (22 LTS recommended)**: `cd electron && npm install` (Electron shell), `cd frontend && npm install` (React frontend)
 
 > Currently fully tested on **Windows** only; Linux/macOS compatibility is unknown.
 
@@ -119,11 +119,29 @@ start.bat clean [targets]  :: Remove temp files and build caches (see "Cleaning 
 ```bash
 pip install -r requirements.txt        # Python dependencies
 cd electron && npm install             # Electron dependencies
+cd frontend && npm install             # Frontend dependencies (React 19 + Vite + TypeScript)
+cd frontend && npm run build           # Build frontend into webui/ (start.bat builds automatically when missing)
 ```
 
 > Alternatively launch manually: `cd electron && npm start` (`electron/package.json` defines only the `start` script; `npm install` installs dependencies, and packaging is driven by the Python scripts under "Packaging as EXE", which invoke electron-builder — there are no other npm commands)
 >
 > `electron/.npmrc` points the Electron binary download at the `npmmirror` mirror (matching `electronDownload.mirror` in `electron-builder.yml`), so installation never needs to reach github.com and avoids download 404s / TLS certificate failures on restricted networks. npm 11 prints `Unknown project config "electron_mirror"` — a harmless notice; to use another mirror, set the `npm_config_electron_mirror` environment variable.
+
+### Frontend development (React 19 + Vite + TypeScript)
+
+Frontend source lives in `frontend/`; the build output goes to `webui/` (`index.html` + `static/`). `webui/assets` holds runtime static assets (fonts, backgrounds, nameplate assets — also read/written by the Python backend), and `webui/console` is the standalone log console window.
+
+```bash
+cd frontend
+npm install          # install dependencies (first time)
+npm run dev          # Vite dev server (HMR) + Electron window, wired to the Python backend
+npm run dev:web      # Vite dev server only (a plain browser shows a "no backend" notice)
+npm run typecheck    # TypeScript strict type check
+npm run build        # type check + build into webui/
+```
+
+- In dev, `/assets/*` is mapped by a Vite middleware to the repository's `webui/assets/`; in packaged builds Electron loads `webui/index.html` over `file://` with relative asset paths.
+- Pages not yet migrated show a placeholder inside the React shell; the previous vanilla-JS implementation is kept under `frontend/legacy/` for reference and will be removed once migration completes.
 
 ### Cleaning dev caches (`start.bat clean`)
 
@@ -250,7 +268,12 @@ data/presets/          # Part presets (built-in mirror + user-created; clearing 
 │   ├── preload.js     #   bridge layer: window.pywebview.api / __pywebview.events / __electron
 │   ├── nsis/          #   installer customization (upgrade data protection / allow-list uninstall)
 │   └── package.json
-├── webui/             # Frontend (index.html + css/ + js/, fully local, no CDN; console/ is the log console window)
+├── frontend/          # Frontend source (React 19 + Vite + TypeScript)
+│   ├── src/           #   React components / stores / bridge / i18n / styles
+│   ├── public/        #   fonts.css (@font-face declarations pointing at webui/assets/fonts)
+│   ├── legacy/        #   Old vanilla-JS implementation and home HTML (migration reference only)
+│   └── scripts/       #   dev.mjs launcher (Vite dev server + Electron)
+├── webui/             # Frontend runtime dir: build output (index.html + static/) + assets/ + console/ log console window + css/theme.css, js/i18n.js (shared with the console)
 ├── src/               # Core modules (bundle loading, compositing, export, cache, presets, nameplates, i18n, settings, update check, etc.)
 ├── i18n/              # Language packs (YAML: common + games/<game>; all 4 languages share the same key set)
 ├── builtin/           # Built-in part presets (shipped with the package, read-only)

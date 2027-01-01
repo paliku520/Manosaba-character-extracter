@@ -28,6 +28,11 @@ webui/assets/fonts/PixelMplus10.ttf
 webui/assets/fonts/SourceHanSansKR.otf
 webui/assets/fonts/SourceHanSerifSC.otf
 
+# ── 前端构建产物（frontend/ Vite 构建 → webui/）──
+webui/index.html
+webui/fonts.css
+webui/static/
+
 # ── 环境 ──
 .env
 venv/

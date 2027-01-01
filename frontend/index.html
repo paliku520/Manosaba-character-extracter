@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manosaba Character Extracter</title>
+  <!-- 字体声明（@font-face）独立放在 public/fonts.css：由运行时目录 webui/assets/fonts 提供，避免 Vite 重复打包大字体文件 -->
+  <link rel="stylesheet" href="/fonts.css">
+  <script>
+    // 启动前应用 Electron 主进程注入的主题/主题色/语言标记（head 阶段 documentElement 已存在）
+    (function () {
+      try {
+        var p = new URLSearchParams(location.search);
+        var t = p.get('theme'); if (t) document.documentElement.dataset.theme = t;
+        var a = p.get('accent'); if (a) document.documentElement.dataset.accent = a;
+        var l = p.get('lang'); if (l) document.documentElement.lang = l;
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

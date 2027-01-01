@@ -1,0 +1,5 @@
+/* 样式入口：主题变量 → 主样式 → 素材提取页样式 → React 适配补充 */
+@import './theme.css';
+@import './style.css';
+@import './backgrounds.css';
+@import './app.css';

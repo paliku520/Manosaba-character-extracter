@@ -72,7 +72,7 @@ PNG 编码完成后才发布最终文件，父进程负责取消后的暂存清�
 | `src/export_manager.py` | 所有资源导出的统一入口：安全命名、PNG 落盘、按来源批量导出 |
 | `src/worker_client.py`、`backend.py` | 可取消扫描/导出和可复用预览进程 |
 | `run.py` | 加载、预览、预热、导出 API 与输出分类 |
-| `webui/js/backgrounds.js`、`webui/css/backgrounds.css` | 分类、搜索、勾选、预览和原版交互样式 |
+| `frontend/legacy/js/backgrounds.js`、`frontend/src/styles/backgrounds.css` | 分类、搜索、勾选、预览和原版交互样式 |
 
 ## 验证
 

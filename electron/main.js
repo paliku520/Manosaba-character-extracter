@@ -1,7 +1,7 @@
 /* Manosaba Character Extracter — Electron 主进程
  *
  * 职责：
- *  1. 创建无边框窗口（frame:false），加载 webui/
+ *  1. 创建无边框窗口（frame:false），加载前端（开发态 Vite dev server / 构建产物 webui/index.html）
  *     - 标题栏拖动 / 双击最大化 / Aero Snap 由 Electron 原生（-webkit-app-region: drag）处理
  *     - 边缘/角落缩放：前端 8 个缩放手柄 → win:resize → setBounds
  *     - 最大化：win.maximize()（原生不遮任务栏）
@@ -456,7 +456,7 @@ function createWindow() {
     height: size.height,
     minWidth: MIN_WINDOW_W,
     minHeight: MIN_WINDOW_H,
-    frame: false, // 无边框：标题栏由 webui 自绘（-webkit-app-region: drag）
+    frame: false, // 无边框：标题栏由前端自绘（-webkit-app-region: drag）
     backgroundColor: '#0f1115',
     icon: path.join(__dirname, '..', 'webui', 'assets', 'icon.ico'),
     show: false,
@@ -469,7 +469,16 @@ function createWindow() {
   };
   win = new BrowserWindow(opts);
   if (ws && ws.maximized) win.maximize();
-  win.loadFile(webuiIndexHtml(), launchQueryOptions());
+  const devUrl = devServerUrl();
+  if (devUrl) {
+    // 开发态（frontend/scripts/dev.mjs 启动 Vite 后注入 MCE_DEV_SERVER_URL）：
+    // 从 Vite dev server 加载页面，同时带上与 loadFile 相同的主题/主题色/语言 query
+    const { query } = launchQueryOptions();
+    const qs = new URLSearchParams(query || {}).toString();
+    win.loadURL(qs ? `${devUrl}?${qs}` : devUrl);
+  } else {
+    win.loadFile(webuiIndexHtml(), launchQueryOptions());
+  }
   win.once('ready-to-show', () => win.show());
   win.on('close', () => saveWindowState());   // 兜底：任何关闭路径都保存一次（幂等）
   // 最大化/还原（含原生双击标题栏、Aero Snap）：通知前端切换标题栏图标并显隐缩放手柄
@@ -483,7 +492,15 @@ function createWindow() {
   });
 }
 
+// 开发态前端地址：frontend/scripts/dev.mjs 启动 Vite 后通过 MCE_DEV_SERVER_URL 传入；
+// 未设置时加载构建产物 webui/index.html（由 `cd frontend && npm run build` 生成）
+function devServerUrl() {
+  const url = (process.env.MCE_DEV_SERVER_URL || '').trim();
+  return url ? url.replace(/\/+$/, '') : '';
+}
+
 // 前端入口：打包后 webui 作为 extraResources 在 resources/webui；开发模式在项目根 webui/
+// （webui/index.html + webui/static/ 由 frontend/ Vite 工程构建生成；webui/assets 为运行时静态资源）
 function webuiIndexHtml() {
   const webuiDir = app.isPackaged
     ? path.join(process.resourcesPath, 'webui')

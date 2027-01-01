@@ -81,7 +81,7 @@
 ## 环境要求
 
 - **Python 3.10+**：`pip install -r requirements.txt`
-- **Node.js 18+**：`cd electron && npm install`
+- **Node.js 20.19+（推荐 22 LTS）**：`cd electron && npm install`（Electron 壳），`cd frontend && npm install`（React 前端）
 
 > 目前主要针对 **Windows** 充分测试，Linux/macOS 兼容性未知。
 
@@ -119,11 +119,29 @@ start.bat clean [目标...]  :: 清理临时文件与构建缓存（见下方「
 ```bash
 pip install -r requirements.txt        # Python 依赖
 cd electron && npm install             # Electron 依赖
+cd frontend && npm install             # 前端依赖（React 19 + Vite + TypeScript）
+cd frontend && npm run build           # 构建前端到 webui/（缺少构建产物时 start.bat 也会自动构建）
 ```
 
 > 也可手动启动：`cd electron && npm start`（`electron/package.json` 仅定义了 `start` 这一个脚本；打包与安装器由下方「打包为 EXE」的 Python 脚本调用 electron-builder 完成，没有其它 npm 命令）
 >
 > `electron/.npmrc` 已把 Electron 二进制下载镜像指向 `npmmirror`（与 `electron-builder.yml` 的 `electronDownload.mirror` 一致），安装时无需访问 github.com，可避免国内网络下的下载 404 / TLS 证书校验失败。npm 11 会提示 `Unknown project config "electron_mirror"`，属正常无害提醒；如需换源，设置环境变量 `npm_config_electron_mirror` 即可覆盖。
+
+### 前端开发（React 19 + Vite + TypeScript）
+
+前端源码位于 `frontend/`，构建产物输出到 `webui/`（`index.html` + `static/`）；`webui/assets` 为运行时静态资源（字体、背景、名片素材等，Python 后端也会读写），`webui/console` 为独立的日志控制台窗口。
+
+```bash
+cd frontend
+npm install          # 首次安装依赖
+npm run dev          # Vite dev server（HMR）+ Electron 窗口，联调 Python 后端
+npm run dev:web      # 仅启动 Vite dev server（普通浏览器打开只显示“未检测到后端”提示）
+npm run typecheck    # TypeScript 严格模式类型检查
+npm run build        # 类型检查 + 构建到 webui/
+```
+
+- 开发态 `/assets/*` 由 Vite 中间件映射到仓库的 `webui/assets/`；打包后由 Electron 以 `file://` 加载 `webui/index.html`，静态资源使用相对路径。
+- 迁移尚未完成的页面在 React 外壳中显示占位提示；旧版原生 JS 实现暂存于 `frontend/legacy/` 供对照迁移，迁完后删除。
 
 ### 清理开发缓存（`start.bat clean`）
 
@@ -251,7 +269,12 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 │   ├── preload.js     #   桥接层：window.pywebview.api / __pywebview.events / __electron
 │   ├── nsis/          #   安装器自定义脚本（升级数据保护 / 白名单卸载）
 │   └── package.json
-├── webui/             # 前端（index.html + css/ + js/，纯本地无 CDN；console/ 为日志控制台窗口）
+├── frontend/          # 前端源码（React 19 + Vite + TypeScript）
+│   ├── src/           #   React 组件 / 状态 store / 桥接 / i18n / 样式
+│   ├── public/        #   fonts.css（@font-face 声明，指向 webui/assets/fonts）
+│   ├── legacy/        #   旧版原生 JS 与首页 HTML（迁移参考，不参与构建）
+│   └── scripts/       #   dev.mjs 开发启动器（Vite dev server + Electron）
+├── webui/             # 前端运行时目录：构建产物（index.html + static/）+ assets/ 静态资源 + console/ 日志控制台窗口 + css/theme.css、js/i18n.js（控制台共用）
 ├── src/               # 核心模块（bundle 加载、合成、导出、缓存、预设、名片、i18n、设置、更新检查等）
 ├── i18n/              # 语言包（YAML：common 通用 + games/<游戏>，4 语言键集合一致）
 ├── builtin/           # 内置部件组合预设（随包分发，只读）

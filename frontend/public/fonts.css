@@ -1,0 +1,35 @@
+/* ============================================================
+   字体声明（@font-face）—— 由 webui/assets/fonts 提供
+   ------------------------------------------------------------
+   独立于 Vite 打包的 CSS 之外：字体文件体积很大（约 90 MB），
+   打包后位于 webui/assets/fonts，路径相对本文件所在目录（webui/）解析：
+   开发态 http://localhost:5173/fonts.css → /assets/fonts/...
+   打包态 file:///.../webui/fonts.css    → webui/assets/fonts/...
+   值与原 webui/css/theme.css 保持一致（日志控制台仍直接引用 theme.css）。
+   ============================================================ */
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/JetBrainsMono-Light.woff2") format("woff2");
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "有爱圆体 CN Extended";
+  src: url("assets/fonts/YouaiRoundCN-Light.ttf") format("truetype");
+  font-weight: 300; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "有爱圆体 CN Extended";
+  src: url("assets/fonts/YouaiRoundCN-Medium.ttf") format("truetype");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Tsukushi Mincho";
+  src: url("assets/fonts/TsukushiMincho.otf") format("opentype");
+  font-weight: 400; font-style: normal; font-display: swap;
+}

@@ -23,6 +23,25 @@ if not defined MCE_PYTHON (
     if not defined MCE_PYTHON set "MCE_PYTHON=python"
 )
 if exist "electron\node_modules\electron\dist\electron.exe" (
+    rem Frontend (React + Vite) is built into webui\index.html + webui\static\
+    if not exist "webui\index.html" (
+        echo  [MCE] Frontend build not found. Building frontend...
+        where npm >nul 2>nul
+        if errorlevel 1 (
+            echo  [MCE] npm not found. Install Node.js, then run:
+            echo        cd frontend ^&^& npm install ^&^& npm run build
+            pause
+            goto :end
+        )
+        pushd frontend
+        call npm run build
+        popd
+        if not exist "webui\index.html" (
+            echo  [MCE] Frontend build failed. Run manually: cd frontend ^&^& npm install ^&^& npm run build
+            pause
+            goto :end
+        )
+    )
     echo  [MCE] Python: %MCE_PYTHON%
     "electron\node_modules\electron\dist\electron.exe" electron
 ) else (
@@ -123,6 +142,12 @@ echo  MCE launcher (Electron)
 echo  ===========================
 echo    start.bat                Electron mode (frameless + Aero Snap)
 echo    start.bat help           Show this help
+echo.
+echo  Frontend (React + Vite + TS, in frontend\)
+echo    start.bat auto-builds webui\index.html when missing
+echo    cd frontend ^&^& npm install             install frontend deps
+echo    cd frontend ^&^& npm run dev             Vite dev server + Electron (HMR)
+echo    cd frontend ^&^& npm run build           build to webui\ (index.html + static\)
 echo.
 echo  Cleanup:
 echo    start.bat clean [target ...]

@@ -105,6 +105,7 @@ app:
   no_bridge_hint: "Backend not detected. Please launch the app via start.bat (or the packaged MCE.exe); opening webui/index.html directly cannot reach the Python backend."
   splash_subtitle: "Sprite Extracter"
   loading: "Loading..."
+  feature_pending: "\"{feature}\" is being migrated to the React UI"
 
 console:
   exit_msg_electron: "Application exited safely.\n\nNote: If the backend service (Python) has not fully closed,\nthe system will clean it up automatically within a few seconds."

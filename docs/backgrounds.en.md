@@ -72,7 +72,7 @@ Final files are published only after PNG encoding completes; the parent process 
 | `src/export_manager.py` | Single entry point for all resource exports: safe naming, PNG saving, per-source batch export |
 | `src/worker_client.py`, `backend.py` | Cancellable scan/export and reusable preview process |
 | `run.py` | Load / preview / prewarm / export APIs and output categories |
-| `webui/js/backgrounds.js`, `webui/css/backgrounds.css` | Categories, search, selection, preview and the original interaction styles |
+| `frontend/legacy/js/backgrounds.js`, `frontend/src/styles/backgrounds.css` | Categories, search, selection, preview and the original interaction styles |
 
 ## Verification
 
