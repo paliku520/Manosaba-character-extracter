@@ -6,25 +6,132 @@
 .background-actions .btn, .background-filters .btn { white-space: nowrap; }
 .background-actions .btn[hidden] { display: none; }
 .background-directory { color: var(--text-faint); font-size: 11px; overflow-wrap: anywhere; margin-top: 10px; user-select: text; }
-#bg-category { width: 160px; }
-#bg-category .color-picker { width: 100%; }
-.background-filters .search { width: auto; flex: 1; min-width: 120px; padding-left: 10px; }
+.background-filters .search { width: auto; flex: 1; min-width: 140px; padding-left: 10px; }
 #bg-summary { margin-top: 10px; }
-.background-content { display: flex; flex: 1; min-height: 0; gap: 20px; padding: 16px 24px; }
-.background-list { flex: 1; min-width: 200px; overflow: auto; }
-.background-row { display: flex; justify-content: space-between; gap: 8px; }
-.background-row { cursor: pointer; }
-.background-row[aria-disabled="true"] { cursor: default; }
-.background-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.background-row label { display: flex; align-items: center; cursor: pointer; }
-.background-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--mono); font-size: 12px; }
-.background-row input { flex-shrink: 0; accent-color: var(--accent); }
-.background-preview { flex: 1; min-width: 0; overflow: auto; }
+
+/* 开关型筛选按钮（仅看已选） */
+.background-filters .btn.toggle.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.background-content { display: flex; flex: 1; min-height: 0; gap: 16px; padding: 16px 24px; }
+
+/* ── 分类侧栏 ─────────────────────────────────────────── */
+.background-categories {
+  flex: 0 0 168px; min-width: 0; min-height: 0; overflow: auto;
+  display: flex; flex-direction: column; gap: 2px; padding-right: 4px;
+}
+.bg-cat {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; padding: 7px 10px; border: 1px solid transparent; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text-dim); font-family: inherit; font-size: 13px;
+  text-align: left; cursor: pointer; transition: background .12s, color .12s, border-color .12s;
+}
+.bg-cat:hover:not(:disabled) { background: var(--bg-hover); color: var(--text); }
+.bg-cat.active { background: var(--bg-active); border-color: var(--border-strong); color: var(--text); }
+.bg-cat:disabled { opacity: .5; cursor: not-allowed; }
+.bg-cat-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bg-cat-count { flex-shrink: 0; font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+.bg-cat.active .bg-cat-count { color: var(--text-dim); }
+
+/* ── 缩略图网格 ───────────────────────────────────────── */
+.background-grid {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-auto-rows: max-content; align-content: start; gap: 12px;
+  overflow: auto; padding-right: 4px; user-select: none;
+}
+.background-empty { grid-column: 1 / -1; padding: 16px 0; }
+
+.bg-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--bg-panel); cursor: pointer; overflow: hidden;
+  transition: border-color .14s, box-shadow .14s, background .14s;
+}
+.bg-card:hover { border-color: var(--border-strong); background: var(--bg-hover); }
+.bg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.bg-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 4px 14px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.bg-card.selected:hover { background: var(--bg-panel); }
+.bg-card.previewing { outline: 2px solid var(--accent-2); outline-offset: -2px; }
+.bg-card[aria-disabled="true"] { cursor: default; }
+
+.bg-card-media {
+  position: relative; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  /* 透明底 PNG 用棋盘格衬底（与精灵预览一致，随深浅主题变化） */
+  background-color: var(--thumb-checker-dark);
+  background-image:
+    linear-gradient(45deg, var(--thumb-checker-light) 25%, transparent 25%, transparent 75%, var(--thumb-checker-light) 75%),
+    linear-gradient(45deg, var(--thumb-checker-light) 25%, transparent 25%, transparent 75%, var(--thumb-checker-light) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+.bg-card-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.bg-card-fail { padding: 0 8px; font-size: 11px; color: var(--text-faint); text-align: center; }
+.bg-card-skeleton {
+  position: absolute; inset: 0;
+  background-color: var(--bg-elev);
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--text) 9%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: bgShimmer 1.4s linear infinite;
+}
+@keyframes bgShimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+.bg-card-foot { min-width: 0; padding: 7px 9px 8px; }
+.bg-card-name {
+  display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--mono); font-size: 11px; line-height: 1.45; color: var(--text-dim);
+}
+.bg-card.selected .bg-card-name { color: var(--text); }
+
+/* 卡片左上角的勾选框：独立点击区，不影响整卡预览 */
+.bg-card-check {
+  position: absolute; top: 6px; left: 6px; z-index: 2;
+  display: grid; place-items: center; width: 24px; height: 24px;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  cursor: pointer;
+}
+.bg-card-check input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.bg-card-check input:disabled { cursor: not-allowed; }
+
+/* 拖拽框选矩形（由脚本临时插入网格内） */
+.bg-marquee {
+  position: absolute; z-index: 5; pointer-events: none;
+  border: 1px dashed var(--accent); border-radius: 4px;
+  background: var(--accent-soft);
+}
+
+/* ── 预览面板 ─────────────────────────────────────────── */
+.background-preview {
+  flex: 1 1 280px; min-width: 220px; max-width: 38%; overflow: auto;
+}
 .background-preview img { display: block; width: 100%; height: auto; border-radius: 8px; margin: 12px 0; }
 .background-preview img[hidden] { display: none; }
 .background-empty { padding: 16px 0; }
 .background-errors { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow: auto; user-select: text; }
+
 @media (max-width: 900px) {
   .background-header { padding: 16px; }
-  .background-content { padding: 12px 16px; gap: 12px; }
+  .background-content { padding: 12px 16px; gap: 12px; flex-wrap: wrap; }
+  .background-categories {
+    flex: 0 0 100%; flex-direction: row; overflow-x: auto; overflow-y: hidden;
+    padding-bottom: 4px;
+  }
+  .bg-cat { width: auto; flex-shrink: 0; }
+  .background-preview { max-width: none; }
 }

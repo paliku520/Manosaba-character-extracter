@@ -708,22 +708,56 @@ class JsApi:
             return {"id": background_id, **result}
         return self._start_background_job("preview", task)
 
-    def _get_background_preview(self, item: dict) -> dict:
+    def _get_background_preview(self, item: dict, max_side: int = 1280, image_format: str = "PNG") -> dict:
         if self._background_cancel.is_set():
             raise LoadCancelled()
         path = Path(item["bundle_path"])
         selector = {key: item[key] for key in ("object_id", "asset_type") if key in item}
-        key = self._background_preview_cache.key(path, **selector)
+        key = self._background_preview_cache.key(path, max_side=max_side, **selector)
         result = self._background_preview_cache.get(key)
         if result is None:
             result = self._background_preview_worker.preview(
-                path, cancel_check=self._background_cancel.is_set, **selector,
+                path, cancel_check=self._background_cancel.is_set, max_side=max_side,
+                image_format=image_format, **selector,
             )
             if self._background_cancel.is_set():
                 raise LoadCancelled()
-            if self._background_preview_cache.key(path, **selector) == key:
+            if self._background_preview_cache.key(path, max_side=max_side, **selector) == key:
                 self._background_preview_cache.put(key, result)
         return result
+
+    def preview_thumbnails(self, ids: List[str], max_side: int = 320) -> dict:
+        """Render small grid thumbnails for the requested assets.
+
+        Shares the disk/memory cache with full previews (keyed by max_side) and runs
+        as a regular background job so the serialized worker stays consistent.
+        The job stops early between items when cancelled, returning finished thumbs.
+        """
+        if not isinstance(ids, list) or not ids:
+            return {"ok": False, "error": _("background.invalid_selection")}
+        try:
+            max_side = max(64, min(int(max_side), 512))
+        except (TypeError, ValueError):
+            max_side = 320
+        items = [(key, self._background_bundles[key]) for key in dict.fromkeys(ids)
+                 if isinstance(key, str) and key in self._background_bundles]
+        if not items:
+            return {"ok": False, "error": _("background.invalid_selection")}
+
+        def task():
+            thumbnails, errors = [], []
+            for key, item in items:
+                if self._background_cancel.is_set():
+                    break
+                try:
+                    result = self._get_background_preview(item, max_side=max_side, image_format="WEBP")
+                    thumbnails.append({"id": key, "data_url": result["data_url"]})
+                except (LoadCancelled, LoadCancelledInWorker):
+                    break
+                except Exception as exc:
+                    errors.append({"id": key, "message": str(exc)})
+            return {"thumbnails": thumbnails, "errors": errors}
+        return self._start_background_job("thumbnails", task)
 
     def prewarm_backgrounds(self) -> dict:
         """Cache previews for every loaded asset, independently of UI filters."""

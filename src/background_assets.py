@@ -139,10 +139,13 @@ class BackgroundPreviewCache:
                     return None
                 data = png.read_bytes()
                 with Image.open(io.BytesIO(data)) as image:
-                    if image.format != "PNG" or max(image.size) > key[-1]:
+                    if image.format not in ("PNG", "WEBP") or max(image.size) > key[-1]:
                         return None
+                    format_name = "WEBP" if image.format == "WEBP" else "PNG"
                     image.verify()
-                result["data_url"] = "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+                result["data_url"] = (
+                    "data:image/" + format_name.lower() + ";base64," + base64.b64encode(data).decode("ascii")
+                )
                 self._remember(key, result)
                 return result.copy()
             except (OSError, ValueError, KeyError, TypeError):
@@ -218,8 +221,12 @@ def prune_texture_cache(env, max_bytes: int = 128 * 1024 * 1024) -> None:
         cache.pop(key, None)
 
 
-def preview_objects(images: list, max_side: int = 1280, cancel_check=None) -> dict:
-    """Decode the first usable image and encode only its in-memory thumbnail."""
+def preview_objects(images: list, max_side: int = 1280, cancel_check=None, image_format: str = "PNG") -> dict:
+    """Decode the first usable image and encode only its in-memory thumbnail.
+
+    PNG keeps full fidelity for previews; WEBP (quality 82, alpha kept) keeps grid
+    thumbnails small enough to ship dozens per batch.
+    """
     if max_side < 1:
         raise ValueError("invalid preview size")
     _check_cancel(cancel_check)
@@ -235,9 +242,14 @@ def preview_objects(images: list, max_side: int = 1280, cancel_check=None) -> di
             size = list(image.size)
             image.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
             _check_cancel(cancel_check)
+            fmt = "WEBP" if str(image_format).upper() == "WEBP" else "PNG"
             with io.BytesIO() as stream:
-                image.save(stream, format="PNG")
-                url = "data:image/png;base64," + base64.b64encode(stream.getvalue()).decode("ascii")
+                if fmt == "WEBP":
+                    image.save(stream, format="WEBP", quality=82, method=4)
+                    url = "data:image/webp;base64," + base64.b64encode(stream.getvalue()).decode("ascii")
+                else:
+                    image.save(stream, format="PNG")
+                    url = "data:image/png;base64," + base64.b64encode(stream.getvalue()).decode("ascii")
             return {"name": getattr(data, "m_Name", "") or f"image_{obj.path_id}",
                     "size": size, "data_url": url, "count": len(images)}
         except LoadCancelled:
@@ -250,7 +262,7 @@ def preview_objects(images: list, max_side: int = 1280, cancel_check=None) -> di
     raise ValueError("\n".join(errors) or _("background.no_images"))
 
 
-def preview_background(bundle_path: Path, max_side: int = 1280, cancel_check=None) -> dict:
+def preview_background(bundle_path: Path, max_side: int = 1280, cancel_check=None, image_format: str = "PNG") -> dict:
     _check_cancel(cancel_check)
     env = UnityPy.load(str(bundle_path))
     objects, images = [], []
@@ -259,7 +271,7 @@ def preview_background(bundle_path: Path, max_side: int = 1280, cancel_check=Non
         images = [obj for obj in objects if obj.type.name == "Sprite"]
         if not images:
             images = [obj for obj in objects if obj.type.name == "Texture2D"]
-        return preview_objects(images, max_side, cancel_check)
+        return preview_objects(images, max_side, cancel_check, image_format)
     finally:
         release_environment(env)
         objects.clear()

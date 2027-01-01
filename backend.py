@@ -1,4 +1,4 @@
-"""Electron 后端入口：stdio JSON-RPC 服务（stdin 请求 / stdout 响应，每行一个 JSON）。
+﻿"""Electron 后端入口：stdio JSON-RPC 服务（stdin 请求 / stdout 响应，每行一个 JSON）。
 
 前端 window.pywebview.api.<method>(...) → Electron 主进程 → 本进程 stdin → 处理后 stdout 响应。
 事件推送: {"event": <name>, "payload": {...}} 由 Electron 主进程转发给前端 window.__pywebview.events。
@@ -150,11 +150,18 @@ def _worker_main(background_preview: bool = False) -> None:
             if background_preview:
                 if kind != "preview_background":
                     raise ValueError(f"unknown background worker kind: {kind}")
+                max_side = int(args.get("max_side") or 1280)
+                image_format = args.get("image_format") or "PNG"
                 if args.get("object_id") is not None:
-                    result = previewer.preview(Path(args["bundle_path"]), args["object_id"], args["asset_type"])
+                    result = previewer.preview(
+                        Path(args["bundle_path"]), args["object_id"], args["asset_type"],
+                        max_side=max_side, image_format=image_format,
+                    )
                 else:
                     previewer.close()
-                    result = preview_background(Path(args["bundle_path"]))
+                    result = preview_background(
+                        Path(args["bundle_path"]), max_side=max_side, image_format=image_format,
+                    )
                 _send({"id": rid, "result": result})
                 continue
 

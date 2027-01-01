@@ -205,6 +205,11 @@ export interface BackgroundItem {
   bundle_path?: string;
 }
 
+export interface BackgroundThumbnail {
+  id: string;
+  data_url: string;
+}
+
 export interface BackgroundError {
   id: string;
   message: string;
@@ -365,6 +370,8 @@ export interface BackgroundCompletePayload {
   name?: string;
   size?: [number, number];
   data_url?: string;
+  /* thumbnails */
+  thumbnails?: BackgroundThumbnail[];
   /* export */
   output_dir?: string;
   export_count?: number;
@@ -537,6 +544,7 @@ export interface ApiSchema {
   /* 背景 / 小素材 */
   load_backgrounds(path: string): Promise<OkResult & { error?: string }>;
   preview_background(backgroundId: string): Promise<OkResult & { error?: string }>;
+  preview_thumbnails(ids: string[], maxSide?: number): Promise<OkResult & { error?: string }>;
   prewarm_backgrounds(): Promise<OkResult & { error?: string }>;
   export_backgrounds(selectedIds: string[]): Promise<OkResult & { error?: string }>;
   cancel_backgrounds(): Promise<OkResult>;

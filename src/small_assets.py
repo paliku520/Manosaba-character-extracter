@@ -152,7 +152,8 @@ class SmallAssetPreviewer:
         self._env = None
         self._objects = {}
 
-    def preview(self, path: Path, object_id: str, asset_type: str, max_side=1280, cancel_check=None) -> dict:
+    def preview(self, path: Path, object_id: str, asset_type: str, max_side=1280, cancel_check=None,
+                image_format: str = "PNG") -> dict:
         _check_cancel(cancel_check)
         stat = path.stat()
         key = (str(path.resolve()), stat.st_mtime_ns, stat.st_ctime_ns, stat.st_size)
@@ -166,7 +167,7 @@ class SmallAssetPreviewer:
         if obj is None:
             raise ValueError("image object no longer exists; reload the asset directory")
         try:
-            return preview_objects([obj], max_side, cancel_check)
+            return preview_objects([obj], max_side, cancel_check, image_format)
         finally:
             prune_texture_cache(self._env)
 
