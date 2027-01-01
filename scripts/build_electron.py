@@ -23,6 +23,7 @@
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,8 @@ from scripts.version_info import APP_COMPANY  # noqa: E402  公司名单一数�
 
 ELECTRON_DIR = PROJECT_ROOT / "electron"
 ELECTRON_BUILDER_CLI = ELECTRON_DIR / "node_modules" / "electron-builder" / "out" / "cli" / "cli.js"
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+WEBUI_DIR = PROJECT_ROOT / "webui"
 
 # MCE 字符画（与 electron/main.js 的 MCE_BANNER 一致）
 MCE_BANNER = """███╗   ███╗ ██████╗███████╗
@@ -121,6 +124,42 @@ def sync_electron_version(version: str) -> None:
             print(f"[INFO] 已同步 package.json author: {old!r} -> {new_author!r}")
     except Exception as e:
         print(f"[WARN] 同步 package.json author 失败: {e}")
+
+
+def build_frontend() -> bool:
+    """构建 React 前端（frontend/ → webui/index.html + webui/console/index.html + webui/static/）。
+
+    electron-builder 通过 extraResources 打包 ../webui，因此必须先产出最新构建。
+    前端依赖需已安装（cd frontend && npm install）。
+    """
+    npm = shutil.which("npm.cmd") if os.name == "nt" else shutil.which("npm")
+    if not npm and not shutil.which("npm"):
+        print("[!] 未找到 npm，无法构建前端。请安装 Node.js（含 npm）并确保在 PATH 中")
+        return False
+    if not (FRONTEND_DIR / "node_modules").is_dir():
+        print("[!] 前端依赖未安装：缺少 frontend/node_modules")
+        print("    请先执行: cd frontend && npm install")
+        return False
+    print("=" * 60)
+    print("  构建前端（Vite → webui/）...")
+    print("=" * 60)
+    try:
+        # Windows 下 npm 是 .cmd 脚本，需经 cmd.exe 调用
+        if os.name == "nt":
+            cmd = [os.environ.get("COMSPEC", "cmd.exe"), "/c", "npm", "run", "build"]
+        else:
+            cmd = [npm or "npm", "run", "build"]
+        subprocess.check_call(cmd, cwd=str(FRONTEND_DIR))
+    except (subprocess.CalledProcessError, OSError) as e:
+        print(f"[!] 前端构建失败: {e}")
+        return False
+    if not (WEBUI_DIR / "index.html").is_file():
+        print(f"[!] 前端构建产物缺失: {WEBUI_DIR / 'index.html'}")
+        return False
+    if not (WEBUI_DIR / "console" / "index.html").is_file():
+        print(f"[!] 前端构建产物缺失: {WEBUI_DIR / 'console' / 'index.html'}")
+        return False
+    return True
 
 
 def run_electron_app(target: str = "") -> bool:
@@ -234,7 +273,11 @@ def main() -> None:
         # 使 electron-builder 产物名 / 安装包版本与之保持一致
         sync_electron_version(read_src_version())
     target = "zip" if args.zip_only else ("nsis" if args.installer_only else "")
-    if run_app and not run_electron_app(target):
+    # 先构建前端（webui/index.html + webui/console/index.html + webui/static/），electron-builder 再整体打包 ../webui
+    frontend_ok = build_frontend() if run_app else True
+    if run_app and frontend_ok and not run_electron_app(target):
+        ok = False
+    if run_app and not frontend_ok:
         ok = False
 
     # ── 结果确认 ──

@@ -7,13 +7,13 @@ On the **Assets** page, select the game root directory, the `backgrounds` direct
 
 ## Usage
 
-1. Click **Load asset folder**. Scene backgrounds are shown by default; the category dropdown switches to CG illustrations, Evidence, Profiles, Interface, stage images, and more.
-2. Search by asset name, resource relative path, or source bundle name. Checkboxes are for export; **Select visible** only selects the currently visible items, and selections persist across categories; **Deselect all** clears every selection.
-3. Click an asset row to preview it, or focus the row and press Enter/Space. Clicking the checkbox only changes the selection. Original background bundles preview their first available image; small assets are previewed one by one.
-4. **Prewarm all**, to the right of **Load asset folder**, caches thumbnails for all loaded items — unaffected by category or search, and it does not change selections. It can be cancelled; prewarming again reuses the already-cached results.
+1. Click **Load asset folder**. The category sidebar on the left lists every category with the number of matching assets; scene backgrounds are shown by default, and CG illustrations, Evidence, Profiles, Interface, stage images, etc. can be selected there.
+2. Search by asset name, resource relative path, or source bundle name. The center is a thumbnail grid (thumbnails load lazily as cards enter the viewport, with a checkerboard backing for transparency). Click a card to preview it on the right; a focused card previews with Enter/Space. Checkboxes only control export selection.
+3. Selection: use the checkbox on a card; Shift+click a checkbox or card to select the range from the last toggled item; Ctrl/Cmd+click a card to toggle it without previewing; drag from an empty area of the grid to box-select intersecting cards (added to the current selection); **Select visible** only selects currently visible items while selections persist across categories; **Invert visible** flips the current visible items; **Deselect all** clears every selection; **Selected only** filters the grid to selected items.
+4. **Prewarm all**, to the right of **Load asset folder**, caches 1280 px previews for all loaded items — unaffected by category or search, and it does not change selections. It can be cancelled; prewarming again reuses the already-cached results.
 5. Click **Export selected**. Original background bundles export every image in the bundle; small assets export only the selected images. Export can be cancelled, completed PNGs are kept, and failed items are listed separately.
 
-Previews are capped at 1280 px on the longest side, while the UI displays the original dimensions. Export is always a native-size PNG with the alpha channel preserved, independent of the character quality settings. Assets may contain spoilers.
+Previews are capped at 1280 px on the longest side, while the UI displays the original dimensions. Grid thumbnails are cached separately at 320 px max side in WebP (alpha preserved) and generated on demand only for visible cards. Export is always a native-size PNG with the alpha channel preserved, independent of the character quality settings. Assets may contain spoilers.
 
 ## Categories & Output
 
@@ -61,7 +61,7 @@ The global "clear cache" action deletes all asset thumbnails — even when "keep
 
 ## Tasks & Implementation
 
-Scanning, preview, prewarming and export share the existing extraction lock and provide dedicated `background_progress` / `background_complete` events. While an asset task is running, character tasks and cache cleanup are blocked to avoid conflicts on the shared status bar. The UI reuses the original tabs, dropdowns, buttons, lists, modals and progress animations, and the **Disable UI Animations** setting continues to apply.
+Scanning, preview, thumbnails, prewarming and export share the existing extraction lock and provide dedicated `background_progress` / `background_complete` events. While an asset task is running, character tasks and cache cleanup are blocked to avoid conflicts on the shared status bar. Thumbnails are produced in small batches (12 items) through `preview_thumbnails(ids, maxSide)`: before starting a user task such as preview, prewarm or export, the frontend pauses the thumbnail queue and waits for the active batch to finish so jobs never fight over the worker lock. The UI reuses the original tabs, buttons, modals and progress animations, and the **Disable UI Animations** setting continues to apply.
 
 Final files are published only after PNG encoding completes; the parent process cleans up staging leftovers after cancellation. A successful export increments the total export count once per task — all-failed or cancelled tasks do not count. Batch export does not retry automatically, to avoid duplicate images after a partial completion; the worker's 45 s no-progress and 600 s total timeouts apply. A single preview request times out after 45 s.
 
@@ -71,8 +71,8 @@ Final files are published only after PNG encoding completes; the parent process 
 | `src/small_assets.py` | Small-asset source location, metadata scanning, atlas dedup, classification and reusable source preview |
 | `src/export_manager.py` | Single entry point for all resource exports: safe naming, PNG saving, per-source batch export |
 | `src/worker_client.py`, `backend.py` | Cancellable scan/export and reusable preview process |
-| `run.py` | Load / preview / prewarm / export APIs and output categories |
-| `webui/js/backgrounds.js`, `webui/css/backgrounds.css` | Categories, search, selection, preview and the original interaction styles |
+| `run.py` | Load / preview / thumbnail / prewarm / export APIs and output categories |
+| `frontend/src/features/backgrounds/`, `frontend/src/styles/backgrounds.css` | Category sidebar, thumbnail grid, multi-select / search / preview and interaction styles |
 
 ## Verification
 

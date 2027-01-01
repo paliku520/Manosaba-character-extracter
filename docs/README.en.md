@@ -81,7 +81,7 @@ Extract character sprites from Unity bundle files of the game **"Magical Girl Wi
 ## Requirements
 
 - **Python 3.10+**: `pip install -r requirements.txt`
-- **Node.js 18+**: `cd electron && npm install`
+- **Node.js 20.19+ (22 LTS recommended)**: `cd electron && npm install` (Electron shell), `cd frontend && npm install` (React frontend)
 
 > Currently fully tested on **Windows** only; Linux/macOS compatibility is unknown.
 
@@ -119,11 +119,29 @@ start.bat clean [targets]  :: Remove temp files and build caches (see "Cleaning 
 ```bash
 pip install -r requirements.txt        # Python dependencies
 cd electron && npm install             # Electron dependencies
+cd frontend && npm install             # Frontend dependencies (React 19 + Vite + TypeScript)
+cd frontend && npm run build           # Build frontend into webui/ (start.bat builds automatically when missing)
 ```
 
 > Alternatively launch manually: `cd electron && npm start` (`electron/package.json` defines only the `start` script; `npm install` installs dependencies, and packaging is driven by the Python scripts under "Packaging as EXE", which invoke electron-builder — there are no other npm commands)
 >
 > `electron/.npmrc` points the Electron binary download at the `npmmirror` mirror (matching `electronDownload.mirror` in `electron-builder.yml`), so installation never needs to reach github.com and avoids download 404s / TLS certificate failures on restricted networks. npm 11 prints `Unknown project config "electron_mirror"` — a harmless notice; to use another mirror, set the `npm_config_electron_mirror` environment variable.
+
+### Frontend development (React 19 + Vite + TypeScript)
+
+Frontend source lives in `frontend/`; the build output goes to `webui/` (`index.html` + `console/index.html` + `static/`). `webui/assets` holds runtime static assets (fonts, backgrounds, nameplate assets — also read/written by the Python backend).
+
+```bash
+cd frontend
+npm install          # install dependencies (first time)
+npm run dev          # Vite dev server (HMR) + Electron window, wired to the Python backend
+npm run dev:web      # Vite dev server only (a plain browser shows a "no backend" notice)
+npm run typecheck    # TypeScript strict type check
+npm run build        # type check + build into webui/
+```
+
+- In dev, `/assets/*` is mapped by a Vite middleware to the repository's `webui/assets/`; in packaged builds Electron loads `webui/index.html` over `file://` with relative asset paths.
+- All pages (home / nameplate composer, part selection / live preview / presets, hierarchy, asset extraction, about / updates, settings, drag-and-drop import and easter eggs) as well as the standalone log console window (`frontend/console/` → `webui/console/index.html`, a Vite multi-page entry) have been migrated to React components; the previous vanilla-JS implementation has been removed.
 
 ### Cleaning dev caches (`start.bat clean`)
 
@@ -164,9 +182,9 @@ python src\generate_mask_mapping.py [temp_dir] [characters_dir]
    - **With component data** → Direct Export / Composite Character
 2. Composite mode: check parts (or pick a built-in / custom preset from the preset bar) → live preview → save composite PNG
 3. Nameplate: enter a name on the home page nameplate card, pick font & first-letter color → generate preview → save (run "Extract Assets" first)
-4. Assets: open **Assets** → **Load asset folder** → select the game root or `backgrounds` folder → filter/check assets → **Export selected**. Click rows to preview; checkboxes only control export selection. **Prewarm all** caches every loaded asset, with progress and cancellation. Scene backgrounds appear by default; small images are available from the category dropdown. **Select visible** selects the filtered list, selections persist across categories, and **Deselect all** clears every selection.
+4. Assets: open **Assets** → **Load asset folder** → select the game root or `backgrounds` folder → pick a category in the left sidebar → check assets in the thumbnail grid → **Export selected**. Click a card to preview; checkboxes only control export selection. Shift selects a range, Ctrl toggles, dragging across empty space box-selects, and there are **Invert visible** and **Selected only** filters. Scene backgrounds appear by default. **Select visible** selects the filtered list, selections persist across categories, and **Deselect all** clears every selection; **Prewarm all** caches every loaded asset with progress and cancellation.
 
-Previews have a 1280-pixel longest edge; exports preserve native dimensions independently of character quality settings. Background bundles preview the first image and export all images; small assets preview/export one selected object. Dropping the game folder in the Assets tab also loads assets. Scans, previews, prewarming and exports can be cancelled; completed PNGs/cache entries remain, and failures are listed separately.
+Previews have a 1280-pixel longest edge (grid thumbnails use a 320-pixel longest edge and load lazily); exports preserve native dimensions independently of character quality settings. Background bundles preview the first image and export all images; small assets preview/export one selected object. Dropping the game folder in the Assets tab also loads assets. Scans, previews, prewarming and exports can be cancelled; completed PNGs/cache entries remain, and failures are listed separately.
 
 ### Settings
 
@@ -250,7 +268,12 @@ data/presets/          # Part presets (built-in mirror + user-created; clearing 
 │   ├── preload.js     #   bridge layer: window.pywebview.api / __pywebview.events / __electron
 │   ├── nsis/          #   installer customization (upgrade data protection / allow-list uninstall)
 │   └── package.json
-├── webui/             # Frontend (index.html + css/ + js/, fully local, no CDN; console/ is the log console window)
+├── frontend/          # Frontend source (React 19 + Vite + TypeScript)
+│   ├── src/           #   React components / stores / bridge / i18n / styles
+│   ├── public/        #   fonts.css (@font-face declarations pointing at webui/assets/fonts)
+│   ├── console/       #   Log console entry (index.html → webui/console/index.html)
+│   └── scripts/       #   dev.mjs launcher (Vite dev server + Electron)
+├── webui/             # Frontend runtime dir: build output (index.html + console/index.html + static/) + assets/
 ├── src/               # Core modules (bundle loading, compositing, export, cache, presets, nameplates, i18n, settings, update check, etc.)
 ├── i18n/              # Language packs (YAML: common + games/<game>; all 4 languages share the same key set)
 ├── builtin/           # Built-in part presets (shipped with the package, read-only)
@@ -288,7 +311,9 @@ On that basis, this project received a comprehensive technical upgrade:
 
 ### License
 
-This project is licensed under the **GPL-3.0 License**. See the [LICENSE](LICENSE) file for details.
+The **source code** in this repository (`src/`, `scripts/`, `frontend/`, `electron/`, and code under `webui/`) is licensed under the **GPL-3.0 License**. See the [LICENSE](LICENSE) file for details.
+
+Game assets under `webui/assets/` (fonts, backgrounds, sprites, logos, etc.) are copyrighted by the game's rights holders (© Re,AER LLC. / Acacia) and are **not covered by this license**; this project claims no rights over them and grants no right to use them.
 
 **Disclaimer**: This tool is intended solely for technical research and format learning. **Extracted content must not be used for derivative works, public release, redistribution, or any commercial purpose.** See [DISCLAIMER.md](../DISCLAIMER.md) for the full terms (including contact details).
 
@@ -309,6 +334,16 @@ python scripts\build_electron.py            # One-click: backend + portable zip 
 - After building, `build_electron_backend.py` verifies that `i18n/` and the built-in presets are bundled in the expected locations and aborts the build if missing
 - electron-builder config: `electron/electron-builder.yml` (requires electron/node_modules installed)
 - see `--help` of each script for the full option list
+
+### Version Management
+```bash
+python scripts\version.py                     # show current versions and consistency
+python scripts\version.py bump patch          # semantic bump: major / minor / patch / preview / hotfix / release
+python scripts\version.py 1.3.2               # set an explicit version (or `set 1.3.2`; add `--dry-run` to preview only)
+python scripts\version.py check               # check only; exits 1 on mismatch
+```
+
+- `src/version.py` is the single source of truth. The script syncs `package.json` / `package-lock.json` under `electron/` and `frontend/`; it only writes files (no git actions) and prints suggested `git add` / `commit` / `tag` commands
 
 > **Asset copyright note**: the nameplate base plate and the game fonts are copyrighted assets and are
 > **neither committed to the repository nor shipped in release packages** (`electron-builder.yml` excludes

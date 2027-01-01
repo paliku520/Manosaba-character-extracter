@@ -81,7 +81,7 @@
 ## 环境要求
 
 - **Python 3.10+**：`pip install -r requirements.txt`
-- **Node.js 18+**：`cd electron && npm install`
+- **Node.js 20.19+（推荐 22 LTS）**：`cd electron && npm install`（Electron 壳），`cd frontend && npm install`（React 前端）
 
 > 目前主要针对 **Windows** 充分测试，Linux/macOS 兼容性未知。
 
@@ -119,11 +119,29 @@ start.bat clean [目标...]  :: 清理临时文件与构建缓存（见下方「
 ```bash
 pip install -r requirements.txt        # Python 依赖
 cd electron && npm install             # Electron 依赖
+cd frontend && npm install             # 前端依赖（React 19 + Vite + TypeScript）
+cd frontend && npm run build           # 构建前端到 webui/（缺少构建产物时 start.bat 也会自动构建）
 ```
 
 > 也可手动启动：`cd electron && npm start`（`electron/package.json` 仅定义了 `start` 这一个脚本；打包与安装器由下方「打包为 EXE」的 Python 脚本调用 electron-builder 完成，没有其它 npm 命令）
 >
 > `electron/.npmrc` 已把 Electron 二进制下载镜像指向 `npmmirror`（与 `electron-builder.yml` 的 `electronDownload.mirror` 一致），安装时无需访问 github.com，可避免国内网络下的下载 404 / TLS 证书校验失败。npm 11 会提示 `Unknown project config "electron_mirror"`，属正常无害提醒；如需换源，设置环境变量 `npm_config_electron_mirror` 即可覆盖。
+
+### 前端开发（React 19 + Vite + TypeScript）
+
+前端源码位于 `frontend/`，构建产物输出到 `webui/`（`index.html` + `console/index.html` + `static/`）；`webui/assets` 为运行时静态资源（字体、背景、名片素材等，Python 后端也会读写）。
+
+```bash
+cd frontend
+npm install          # 首次安装依赖
+npm run dev          # Vite dev server（HMR）+ Electron 窗口，联调 Python 后端
+npm run dev:web      # 仅启动 Vite dev server（普通浏览器打开只显示“未检测到后端”提示）
+npm run typecheck    # TypeScript 严格模式类型检查
+npm run build        # 类型检查 + 构建到 webui/
+```
+
+- 开发态 `/assets/*` 由 Vite 中间件映射到仓库的 `webui/assets/`；打包后由 Electron 以 `file://` 加载 `webui/index.html`，静态资源使用相对路径。
+- 全部页面（首页/名片合成、部件选择/实时预览/预设、组件层级、素材提取、关于/更新、设置、拖拽导入与彩蛋）以及独立的日志控制台窗口（`frontend/console/` → `webui/console/index.html`，Vite 多页面入口）均已迁移为 React 组件；旧版原生 JS 实现已清理。
 
 ### 清理开发缓存（`start.bat clean`）
 
@@ -165,9 +183,9 @@ python src\generate_mask_mapping.py [temp_dir] [characters_dir]
    - **有组件数据** → 直接导出 / 拼接角色图像
 2. 拼接模式：勾选部件（或从预设栏选择内置 / 自定义组合）→ 实时预览 → 保存合成 PNG
 3. 名片：首页名片卡片输入姓名、选字体与首字颜色 → 生成预览 → 保存（首次需「一键提取素材」）
-4. 素材：切换到「素材提取」→「加载素材目录」选择游戏根目录或 `backgrounds` 目录 → 选择分类并勾选素材 →「导出所选」。点击素材行即可预览，勾选框只控制导出选择；「预热全部」为所有已加载素材生成可取消、可复用的缩略图缓存。默认显示场景背景，小素材从分类下拉切换；「全选当前列表」只选择搜索/分类后可见的素材，已选素材跨分类保留，「取消全选」清除全部选择。
+4. 素材：切换到「素材提取」→「加载素材目录」选择游戏根目录或 `backgrounds` 目录 → 左侧分类侧栏选择分类，在缩略图网格中勾选素材 →「导出所选」。点击卡片即可预览，勾选框只控制导出选择；支持 Shift 连选、Ctrl 切换、拖拽空白处框选、反选与「仅看已选」。默认显示场景背景；「全选当前列表」只选择搜索/分类后可见的素材，已选素材跨分类保留，「取消全选」清除全部选择；「预热全部」为所有已加载素材生成可取消、可复用的预览缓存。
 
-预览缩放到最长边 1280 像素，导出始终保留原始尺寸，不受角色画质设置影响。背景包预览首张图片并导出包内全部图片，小素材逐张预览和导出。切换到素材页后，也可将游戏目录拖入窗口加载。加载、预览、预热和导出均可取消；已完成的 PNG 和缓存会保留，失败项会单独列出。
+预览缩放到最长边 1280 像素（网格缩略图最长边 320 像素、按需加载），导出始终保留原始尺寸，不受角色画质设置影响。背景包预览首张图片并导出包内全部图片，小素材逐张预览和导出。切换到素材页后，也可将游戏目录拖入窗口加载。加载、预览、预热和导出均可取消；已完成的 PNG 和缓存会保留，失败项会单独列出。
 
 ### 设置
 
@@ -251,7 +269,12 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 │   ├── preload.js     #   桥接层：window.pywebview.api / __pywebview.events / __electron
 │   ├── nsis/          #   安装器自定义脚本（升级数据保护 / 白名单卸载）
 │   └── package.json
-├── webui/             # 前端（index.html + css/ + js/，纯本地无 CDN；console/ 为日志控制台窗口）
+├── frontend/          # 前端源码（React 19 + Vite + TypeScript）
+│   ├── src/           #   React 组件 / 状态 store / 桥接 / i18n / 样式
+│   ├── public/        #   fonts.css（@font-face 声明，指向 webui/assets/fonts）
+│   ├── console/       #   日志控制台入口（index.html → webui/console/index.html）
+│   └── scripts/       #   dev.mjs 开发启动器（Vite dev server + Electron）
+├── webui/             # 前端运行时目录：构建产物（index.html + console/index.html + static/）+ assets/ 静态资源
 ├── src/               # 核心模块（bundle 加载、合成、导出、缓存、预设、名片、i18n、设置、更新检查等）
 ├── i18n/              # 语言包（YAML：common 通用 + games/<游戏>，4 语言键集合一致）
 ├── builtin/           # 内置部件组合预设（随包分发，只读）
@@ -289,7 +312,9 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 
 ### 许可证
 
-本项目采用 **GPL-3.0 许可证**，详见 [LICENSE](LICENSE) 文件。
+本仓库的**源代码**（`src/`、`scripts/`、`frontend/`、`electron/`、`webui/` 下的代码）采用 **GPL-3.0 许可证**，详见 [LICENSE](LICENSE) 文件。
+
+`webui/assets/` 内的游戏字体、背景、立绘、Logo 等素材，版权归游戏权利方（© Re,AER LLC. / Acacia）所有，**不属于本许可证的授权范围**；本项目不对其主张任何权利，亦不随本协议授予任何使用权。
 
 **免责声明**：本工具仅用于技术研究与格式学习，**提取的内容不得用于二次创作、公开发布、再分发或任何商业用途**。完整条款（含联系方式）见 [DISCLAIMER.md](DISCLAIMER.md)。
 
@@ -310,6 +335,16 @@ python scripts\build_electron.py            # 一键：后端 + 绿色版 zip + 
 - `build_electron_backend.py` 打包完成后会校验 `i18n/` 与内置预设是否随包落位，缺失即中断打包
 - electron-builder 配置见 `electron/electron-builder.yml`（需先安装 electron 目录的 node_modules）
 - 完整参数见各自 `--help`
+
+### 版本号管理
+```bash
+python scripts\version.py                     # 查看各文件版本与一致性
+python scripts\version.py bump patch          # 语义化递增：major / minor / patch / preview / hotfix / release
+python scripts\version.py 1.3.2               # 设置指定版本（也可写 `set 1.3.2`；加 `--dry-run` 仅预览）
+python scripts\version.py check               # 仅校验，不一致时退出码 1
+```
+
+- 版本号唯一数据源为 `src/version.py`，脚本自动同步 `electron/`、`frontend/` 下的 `package.json` 与 `package-lock.json`；只改文件不执行 git 操作，改完会打印建议的 `git add` / `commit` / `tag` 命令
 
 > **素材版权说明**：名片底板与游戏字体为版权受限素材，**不进仓库、也不进发行包**
 > （`electron-builder.yml` 已在 `extraResources` 中排除 `webui/assets/nameplate/` 与三个游戏字体）。

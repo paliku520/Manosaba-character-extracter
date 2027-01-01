@@ -1,0 +1,7 @@
+/* React 迁移新增的适配样式（通用样式见 style.css / theme.css / backgrounds.css） */
+
+/* React 挂载点：不生成额外布局盒子，让 Splash / #titlebar / #app / 模态与 Toast 等
+   直接作为 body（flex column）的子项参与布局，保持与旧版 DOM 结构一致的尺寸关系 */
+#root {
+  display: contents;
+}

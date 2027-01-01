@@ -138,7 +138,8 @@ class BackgroundPreviewWorker:
             self._reset()
 
     def preview(self, bundle_path: Path, cancel_check=None, timeout: float = 45.0,
-                object_id=None, asset_type=None) -> dict:
+                object_id=None, asset_type=None, max_side: int = 1280,
+                image_format: str = "PNG") -> dict:
         with self._lock:
             if cancel_check and cancel_check():
                 raise LoadCancelledInWorker()
@@ -149,7 +150,8 @@ class BackgroundPreviewWorker:
                 self._proc.stdin.write(json.dumps({
                     "id": rid, "kind": "preview_background",
                     "args": {"bundle_path": str(bundle_path), "object_id": object_id,
-                             "asset_type": asset_type},
+                             "asset_type": asset_type, "max_side": max_side,
+                             "image_format": image_format},
                 }) + "\n")
                 self._proc.stdin.flush()
                 deadline = time.monotonic() + timeout
