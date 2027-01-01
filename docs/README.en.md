@@ -1,9 +1,22 @@
-# Manosaba-character-extracter
+<p align="center">
+  <img src="cover/assets/app-icon.png" width="96" alt="Manosaba Character Extracter logo">
+</p>
 
-[![English](https://img.shields.io/badge/English-README-blue)](/docs/README.en.md)
-[![中文(简体)](https://img.shields.io/badge/中文(简体)-README-red)](/README.md)
+<h1 align="center">Manosaba Character Extracter</h1>
 
-![Cover: Manosaba Character Extractor UI and character illustration](cover/cover.png)
+<p align="center">
+  <b>Magical Girl Witch Trial · Character sprite extraction, compositing &amp; nameplate maker</b><br>
+  <sub>Electron frameless UI + Python backend · sprites · compositing · nameplates · bulk asset export</sub>
+</p>
+
+<p align="center">
+  <a href="README.en.md"><img src="https://img.shields.io/badge/English-README-blue" alt="English"></a>
+  <a href="../README.md"><img src="https://img.shields.io/badge/中文(简体)-README-red" alt="中文(简体)"></a>
+</p>
+
+<p align="center">
+  <a href="cover/cover.png"><img src="cover/cover.png" alt="Cover: Manosaba Character Extracter UI and character illustration"></a>
+</p>
 
 **Please read before use: [Full Disclaimer](../DISCLAIMER.md)**
 
@@ -135,13 +148,13 @@ start.bat clean temp logs build  :: targets can be combined with spaces
 ### Helper scripts
 
 ```bat
-python scripts\screenshot.py                 :: headless-browser screenshot of docs/cover/cover.html → docs/cover/cover.png (default 1600×900 @2x)
+python scripts\screenshot.py --scale 1 --size 1280x720 --query "" :: regenerate the README cover (docs/cover/cover.png, 1280×720, ~1 MB)
 python scripts\screenshot.py --list-browsers :: list detected Edge / Chrome / Chromium browsers
 python scripts\screenshot.py --size 1920x1080 --scale 1 --out out.png --html page.html
 python src\generate_mask_mapping.py [temp_dir] [characters_dir]
 ```
 
-- `screenshot.py` options: `--html` (default `docs/cover/cover.html`), `--out` (default `.png` next to the HTML with the same name), `--size WxH` (default `1600x900`; `*` / `,` separators also accepted), `--scale` (default `2`; output pixels = canvas × scale), `--query` (extra URL query string, default `fixed=1`; pass `""` to disable), `--wait` (virtual time budget in ms, default `3000`), `--timeout` (browser subprocess timeout in seconds, default `120`), `--browser`, `--keep-motion`, `--list-browsers`, `-v/--verbose`; the `CHROME_PATH` / `BROWSER_PATH` env vars can point to a browser
+- `screenshot.py` options: `--html` (default `docs/cover/cover.html`), `--out` (default `.png` next to the HTML with the same name), `--size WxH` (default `1600x900`; `*` / `,` separators also accepted), `--scale` (default `2`; output pixels = canvas × scale; the script defaults to 3200×1800, ~5 MB), `--query` (extra URL query string, default `fixed=1`; pass `""` to disable, enabling the page's responsive scaling), `--wait` (virtual time budget in ms, default `3000`), `--timeout` (browser subprocess timeout in seconds, default `120`), `--browser`, `--keep-motion`, `--list-browsers`, `-v/--verbose`; the `CHROME_PATH` / `BROWSER_PATH` env vars can point to a browser
 - `generate_mask_mapping.py` regenerates each character's `mask_mapping.json` (development-only tool: the default game directory is hard-coded to the author's local `E:\...` path — pass your own `characters` directory; the `--dry` flag is parsed but not effective yet)
 
 ### Steps

@@ -1,9 +1,22 @@
-# Manosaba-character-extracter
+<p align="center">
+  <img src="docs/cover/assets/app-icon.png" width="96" alt="Manosaba Character Extracter logo">
+</p>
 
-[![English](https://img.shields.io/badge/English-README-blue)](/docs/README.en.md) 
-[![中文(简体)](https://img.shields.io/badge/中文(简体)-README-red)](/README.md)
+<h1 align="center">Manosaba Character Extracter</h1>
 
-![封面：Manosaba Character Extractor 界面与角色立绘](docs/cover/cover.png)
+<p align="center">
+  <b>魔法少女的魔女审判 · 角色立绘提取、拼接与名片合成工具</b><br>
+  <sub>Electron 无边框界面 + Python 后端 · 精灵提取 · 立绘拼接 · 名片合成 · 素材批量导出</sub>
+</p>
+
+<p align="center">
+  <a href="docs/README.en.md"><img src="https://img.shields.io/badge/English-README-blue" alt="English"></a>
+  <a href="README.md"><img src="https://img.shields.io/badge/中文(简体)-README-red" alt="中文(简体)"></a>
+</p>
+
+<p align="center">
+  <a href="docs/cover/cover.png"><img src="docs/cover/cover.png" alt="封面：Manosaba Character Extracter 界面与角色立绘"></a>
+</p>
 
 **使用前请务必阅读：[完整免责声明](DISCLAIMER.md)**
 
@@ -135,13 +148,13 @@ start.bat clean temp logs build  :: 目标可空格组合
 ### 辅助脚本
 
 ```bat
-python scripts\screenshot.py                 :: 无头浏览器截封面 docs/cover/cover.html → docs/cover/cover.png（默认 1600×900 @2x）
+python scripts\screenshot.py --scale 1 --size 1280x720 --query "" :: 重新生成 README 封面（docs/cover/cover.png，1280×720，约 1 MB）
 python scripts\screenshot.py --list-browsers :: 查看本机检测到的 Edge / Chrome / Chromium
 python scripts\screenshot.py --size 1920x1080 --scale 1 --out out.png --html page.html
 python src\generate_mask_mapping.py [temp_dir] [characters_dir]
 ```
 
-- `screenshot.py` 参数：`--html`（默认 `docs/cover/cover.html`）、`--out`（默认与 HTML 同目录同名的 `.png`）、`--size 宽x高`（默认 `1600x900`，也接受 `*` / `,` 分隔）、`--scale`（默认 `2`，出图像素 = 画布 × 倍率）、`--query`（附加 URL 查询串，默认 `fixed=1`，传 `""` 关闭）、`--wait`（虚拟时间预算，毫秒，默认 `3000`）、`--timeout`（浏览器子进程超时，秒，默认 `120`）、`--browser`、`--keep-motion`、`--list-browsers`、`-v/--verbose`；可用环境变量 `CHROME_PATH` / `BROWSER_PATH` 指定浏览器
+- `screenshot.py` 参数：`--html`（默认 `docs/cover/cover.html`）、`--out`（默认与 HTML 同目录同名的 `.png`）、`--size 宽x高`（默认 `1600x900`，也接受 `*` / `,` 分隔）、`--scale`（默认 `2`，出图像素 = 画布 × 倍率；脚本默认即 3200×1800，体积约 5 MB）、`--query`（附加 URL 查询串，默认 `fixed=1`，传 `""` 关闭以启用页面自适应缩放）、`--wait`（虚拟时间预算，毫秒，默认 `3000`）、`--timeout`（浏览器子进程超时，秒，默认 `120`）、`--browser`、`--keep-motion`、`--list-browsers`、`-v/--verbose`；可用环境变量 `CHROME_PATH` / `BROWSER_PATH` 指定浏览器
 - `generate_mask_mapping.py` 重新生成角色 `mask_mapping.json`（开发期工具：默认游戏目录写死为本机 `E:\...` 路径，运行前请传入自己的 `characters` 目录；`--dry` 参数目前仅解析、尚未生效）
 
 
