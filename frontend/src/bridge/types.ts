@@ -4,7 +4,7 @@
  * 数据来源：
  *  - Python 后端 `run.py` 的 `JsApi`（经 backend.py stdio JSON-RPC 暴露）
  *  - Electron preload 的 MAIN_ONLY 白名单（窗口控制 / 对话框，主进程直接处理）
- *  - preload 暴露的 `window.__electron`（日志控制台、任务栏、预设文件、系统信息等）
+ *  - preload 暴露的 `window.__electron`（日志控制台、任务栏、预设文件等）
  */
 
 export type Theme = 'dark' | 'light';
@@ -49,23 +49,6 @@ export interface MaximizeResult {
 
 export interface OkResult {
   ok: boolean;
-}
-
-export interface SysInfo {
-  cpuModel: string;
-  cpuCores: number;
-  cpuSpeedGHz: number;
-  totalMemGB: number;
-  gpuName: string;
-  gpuVramGB: number;
-  osType: string;
-  osRelease: string;
-  osArch: string;
-}
-
-export interface GpuInfo {
-  name: string;
-  vramGB: number;
 }
 
 export interface OpenFileOptions {

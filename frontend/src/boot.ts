@@ -12,7 +12,6 @@ import {
 } from './store/appStore';
 import { toast } from './components/toast/toastStore';
 import { showPrereleaseNotice, showSpoilerNotice } from './components/StartupNotices';
-import { loadSysInfo } from './features/about/aboutActions';
 
 let started = false;
 
@@ -77,9 +76,6 @@ export async function bootApp(): Promise<void> {
       })
       .catch(() => {});
     electron()?.onMaximizedChanged((maximized) => setMaximized(maximized));
-
-    // 系统信息（CPU/GPU/内存/OS）供关于页展示
-    void loadSysInfo();
 
     // 静默检查更新（结果事件 update_result → 更新弹窗/提示）
     void call('check_update', true).catch(() => {});

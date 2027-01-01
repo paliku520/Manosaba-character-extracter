@@ -12,7 +12,6 @@
 const { app, BrowserWindow, ipcMain, dialog, screen, Menu } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
 const { spawn, spawnSync } = require('child_process');
 const readline = require('readline');
 
@@ -380,7 +379,7 @@ const RE_LOG_CONT = /^ {4}/;
 
 // 推送日志到控制台（剥离 ANSI 颜色码，避免转义序列乱码；终端仍保留颜色高亮）
 //
-// 多行日志（如 log("info", "系统信息:\nCPU: ...\n内存: ...\n系统: ...")）经 stderr 按行到达：
+// 多行日志（如 log("info", "清单:\n第一项\n第二项")）经 stderr 按行到达：
 // 首行带 [时间] [来源] [级别] 前缀，续行只有 4 空格缩进。若把续行当独立日志行推送，
 // 控制台按级别过滤时会把消息尾部丢掉（日志显示不完整）；因此这里把续行并入同一条记录：
 //   - logBuffer 内合并为一条（重开控制台回放完整消息）
@@ -659,50 +658,6 @@ ipcMain.handle('app:broadcastAppearance', (e, payload) => {
     count += 1;
   }
   return { ok: true, count };
-});
-
-// 采集 GPU 信息（名称 / 显存，best-effort；Electron 不直接暴露实时显存占用，故提供总显存）
-async function gpuInfoData() {
-  try {
-    const info = await app.getGPUInfo('complete');
-    // 各 Electron/Chromium 版本返回结构有差异：gpuDevice 可能为数组、单个对象或缺失
-    let devices = (info && Array.isArray(info.gpuDevice)) ? info.gpuDevice : [];
-    if (!devices.length && info && typeof info === 'object' && info.gpuDevice) {
-      devices = Array.isArray(info.gpuDevice) ? info.gpuDevice : [info.gpuDevice];
-    }
-    // 优先真实 GPU（排除软件/ANGLE/虚拟适配器）
-    const real = devices.find((x) => x && x.deviceString && !/^(Google|ANGLE|SwiftShader)/i.test(x.deviceString));
-    const dev = real || devices[0] || null;
-    if (!dev) return null;
-    // 不同版本显存字段名兼容
-    const name = dev.deviceString || dev.deviceName || dev.name || dev.vendorString || '';
-    if (!name) return null;  // 识别不到真实 GPU 型号时返回 null，前端不显示
-    const vramBytes = dev.dedicatedVideoMemory || dev.vramSize || dev.dedicatedMemory || 0;
-    const vramGB = vramBytes ? Math.round((vramBytes / (1024 ** 3)) * 10) / 10 : 0;
-    return { name, vramGB };
-  } catch (e) {
-    return null;
-  }
-}
-
-// 系统信息（CPU / 内存 / GPU / 显存 / OS）——每次启动由前端拉取用于展示
-ipcMain.handle('sys:gpu', async () => gpuInfoData());
-
-ipcMain.handle('sys:info', async () => {
-  const cpus = os.cpus();
-  const cpu = cpus[0];
-  const gpu = await gpuInfoData();
-  return {
-    cpuModel: cpu ? cpu.model : '',
-    cpuCores: cpus.length,
-    cpuSpeedGHz: cpu ? Math.round((cpu.speed / 1000) * 10) / 10 : 0,
-    totalMemGB: Math.round((os.totalmem() / (1024 ** 3)) * 10) / 10,
-    gpuName: gpu ? gpu.name : '',
-    gpuVramGB: gpu ? gpu.vramGB : 0,
-    osType: os.type(),
-    osRelease: os.release(),
-    osArch: os.arch(),
-  };
 });
 
 // 全局快捷键：Ctrl+Shift+L 打开日志控制台

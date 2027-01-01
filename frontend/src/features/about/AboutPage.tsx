@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { call } from '../../bridge/api';
 import { useT } from '../../i18n/i18n';
-import { aboutStore } from '../../store/aboutStore';
 import { appStore, setStatus } from '../../store/appStore';
-import { sysInfoRows, playKiangSound } from './aboutActions';
+import { playKiangSound } from './aboutActions';
 import { showExecutionEaster } from '../easter/execution';
 
 const ABOUT_BG_COUNT = 45;
@@ -167,14 +166,12 @@ function AboutBackground() {
   );
 }
 
-/** 关于页（对应旧版 about.js 的静态内容 + 系统信息 + 背景轮播 + 彩蛋入口） */
+/** 关于页（对应旧版 about.js 的静态内容 + 背景轮播 + 彩蛋入口） */
 export function AboutPage() {
   const t = useT();
   const info = appStore.useStore((s) => s.info);
   const exportCount = appStore.useStore((s) => s.exportCount);
-  const sysInfo = aboutStore.useStore((s) => s.sysInfo);
   const ver = info && info.version ? 'v' + info.version : '';
-  const sysRows = sysInfo ? sysInfoRows(sysInfo) : null;
 
   const onCheckUpdate = () => {
     setStatus(t('app.status.checking_update'), true);
@@ -270,24 +267,7 @@ export function AboutPage() {
               ))}
             </div>
           </div>
-          <div className="about-section">
-            <h3>
-              {ICONS.code}
-              {t('about.sys_title')}
-            </h3>
-            <div className="about-sys" id="about-sys">
-              {sysRows ? (
-                sysRows.map((x, i) => (
-                  <div className="about-sys-row" key={i}>
-                    {x}
-                  </div>
-                ))
-              ) : (
-                t('about.sys_loading')
-              )}
-            </div>
-          </div>
-          <div className="about-section">
+          <div className="about-section wide">
             <h3>
               {ICONS.heart}
               {t('about.thanks_title')}

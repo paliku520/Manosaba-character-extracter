@@ -2,11 +2,9 @@ import type {
   ApiMethod,
   ApiSchema,
   AppearancePayload,
-  GpuInfo,
   OpenFileOptions,
   PresetExportFileResult,
   PresetFileResult,
-  SysInfo,
 } from './types';
 
 /** preload 的 window.pywebview.api（Proxy：任意方法名都返回 (...args) => Promise） */
@@ -18,8 +16,6 @@ export interface PyWebviewApi {
 export interface ElectronApi {
   openLogConsole(): Promise<Ok>;
   restart(): Promise<Ok>;
-  sysInfo(): Promise<SysInfo>;
-  gpuInfo(): Promise<GpuInfo | null>;
   getPathForFile(file: File): string;
   openFile(opts?: OpenFileOptions): Promise<string | null>;
   onMaximizedChanged(cb: (maximized: boolean) => void): void;
