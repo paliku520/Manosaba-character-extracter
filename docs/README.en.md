@@ -311,7 +311,9 @@ On that basis, this project received a comprehensive technical upgrade:
 
 ### License
 
-This project is licensed under the **GPL-3.0 License**. See the [LICENSE](LICENSE) file for details.
+The **source code** in this repository (`src/`, `scripts/`, `frontend/`, `electron/`, and code under `webui/`) is licensed under the **GPL-3.0 License**. See the [LICENSE](LICENSE) file for details.
+
+Game assets under `webui/assets/` (fonts, backgrounds, sprites, logos, etc.) are copyrighted by the game's rights holders (© Re,AER LLC. / Acacia) and are **not covered by this license**; this project claims no rights over them and grants no right to use them.
 
 **Disclaimer**: This tool is intended solely for technical research and format learning. **Extracted content must not be used for derivative works, public release, redistribution, or any commercial purpose.** See [DISCLAIMER.md](../DISCLAIMER.md) for the full terms (including contact details).
 

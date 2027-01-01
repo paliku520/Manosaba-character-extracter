@@ -312,7 +312,9 @@ data/presets/            # 部件组合预设（内置镜像 + 用户自建，�
 
 ### 许可证
 
-本项目采用 **GPL-3.0 许可证**，详见 [LICENSE](LICENSE) 文件。
+本仓库的**源代码**（`src/`、`scripts/`、`frontend/`、`electron/`、`webui/` 下的代码）采用 **GPL-3.0 许可证**，详见 [LICENSE](LICENSE) 文件。
+
+`webui/assets/` 内的游戏字体、背景、立绘、Logo 等素材，版权归游戏权利方（© Re,AER LLC. / Acacia）所有，**不属于本许可证的授权范围**；本项目不对其主张任何权利，亦不随本协议授予任何使用权。
 
 **免责声明**：本工具仅用于技术研究与格式学习，**提取的内容不得用于二次创作、公开发布、再分发或任何商业用途**。完整条款（含联系方式）见 [DISCLAIMER.md](DISCLAIMER.md)。
 
