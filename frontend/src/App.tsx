@@ -4,6 +4,8 @@ import { appStore } from './store/appStore';
 import { useT } from './i18n/i18n';
 import { useShellEvents } from './hooks/useShellEvents';
 import { useResMonitor } from './hooks/useResMonitor';
+import { useDragDrop, DropOverlay } from './hooks/useDragDrop';
+import { useSpearGuards } from './hooks/useSpearGuards';
 import { Splash } from './components/Splash';
 import { TitleBar } from './components/TitleBar';
 import { Sidebar } from './components/Sidebar';
@@ -14,6 +16,7 @@ import { ToastHost } from './components/toast/ToastHost';
 import { ModalHost } from './components/modal/ModalHost';
 import { TooltipLayer } from './components/TooltipLayer';
 import { NoBridge } from './components/NoBridge';
+import { Lightbox } from './features/preview/Lightbox';
 
 export default function App() {
   const t = useT();
@@ -25,6 +28,8 @@ export default function App() {
   }, []);
   useShellEvents();
   useResMonitor();
+  useDragDrop();
+  useSpearGuards();
 
   if (boot === 'no-bridge') return <NoBridge />;
 
@@ -54,6 +59,8 @@ export default function App() {
           <ToastHost />
           <TooltipLayer />
           <ResizeHandles />
+          <DropOverlay />
+          <Lightbox />
         </>
       )}
     </>

@@ -1,9 +1,9 @@
 import { useT } from '../i18n/i18n';
 import { appStore } from '../store/appStore';
+import { NameplateCard } from '../features/nameplate/NameplateCard';
 
 /**
- * 首页（对应旧版 info.js）：欢迎语 / 快速上手 / 提示。
- * 名片合成卡片（旧版 nameplate.js，原挂载点 #np-mount）待后续步骤迁移。
+ * 首页（对应旧版 info.js）：欢迎语 / 快速上手 / 提示 + 名片合成卡片。
  */
 export function InfoPage() {
   const t = useT();
@@ -50,8 +50,10 @@ export function InfoPage() {
             ))}
           </ul>
         </div>
-        {/* 名片合成卡片挂载点（待迁移：frontend/legacy/js/nameplate.js） */}
-        <div id="np-mount" />
+        {/* 名片合成卡片 */}
+        <div id="np-mount">
+          <NameplateCard />
+        </div>
       </div>
     </div>
   );

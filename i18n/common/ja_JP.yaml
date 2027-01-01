@@ -104,7 +104,6 @@ app:
   no_bridge_hint: "バックエンドが見つかりません。start.bat（またはパッケージ版 MCE.exe）から起動してください。webui/index.html を直接開いても Python バックエンドには接続できません。"
   splash_subtitle: "立ち絵抽出ツール"
   loading: "読み込み中..."
-  feature_pending: "「{feature}」は React UI へ移行中です"
 
 console:
   exit_msg_electron: "アプリケーションは安全に終了しました。\n\nヒント：バックエンドサービス（Python）が完全に終了していない場合、\n数秒後にシステムが自動的にクリーンアップします。"

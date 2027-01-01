@@ -5,12 +5,14 @@ import {
   appStore,
   applyAnimationsToDom,
   applyThemeToDom,
+  setExportCount,
   setMaximized,
   setSplashPct,
   setStatus,
 } from './store/appStore';
 import { toast } from './components/toast/toastStore';
 import { showPrereleaseNotice, showSpoilerNotice } from './components/StartupNotices';
+import { loadSysInfo } from './features/about/aboutActions';
 
 let started = false;
 
@@ -55,6 +57,7 @@ export async function bootApp(): Promise<void> {
       debug: !!info.debug,
       previewMode: false,
     });
+    setExportCount(typeof info.export_count === 'number' ? info.export_count : 0);
     setI18n(info.translations, info.current_lang, info.lang_names);
     setSplashPct(60);
 
@@ -75,7 +78,10 @@ export async function bootApp(): Promise<void> {
       .catch(() => {});
     electron()?.onMaximizedChanged((maximized) => setMaximized(maximized));
 
-    // 静默检查更新（结果事件 update_result 由更新模块迁移后接管）
+    // 系统信息（CPU/GPU/内存/OS）供关于页展示
+    void loadSysInfo();
+
+    // 静默检查更新（结果事件 update_result → 更新弹窗/提示）
     void call('check_update', true).catch(() => {});
 
     setSplashPct(100);

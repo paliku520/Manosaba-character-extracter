@@ -2,19 +2,28 @@ import { useEffect, useState } from 'react';
 import { call } from '../bridge/api';
 import { useT } from '../i18n/i18n';
 import { appStore, switchTab } from '../store/appStore';
+import { charlistStore, sortedCharNames } from '../store/charlistStore';
+import { partsStore } from '../store/partsStore';
+import { useCharName } from '../hooks/useCharName';
+import { onCharClick, onLoadClick } from '../features/charlist/charlistActions';
+import { spearEasterAvailable, startSpearEaster } from '../features/parts/partsActions';
+import { openSettings } from '../features/settings/SettingsModal';
 import { confirmDialog } from './modal/confirm';
 import { toast } from './toast/toastStore';
 
 /**
- * 侧边栏：品牌区 / 快捷操作 / 角色列表（待迁移） / 状态栏与进度 / 清除缓存 / 免责声明。
- * 角色列表与加载游戏目录将在「角色列表/加载」迁移步骤中接入（旧实现：frontend/legacy/js/charlist.js）。
+ * 侧边栏：品牌区 / 快捷操作 / 角色列表（搜索 + 点击加载 + 右键彩蛋） /
+ * 状态栏与进度（含取消加载）/ 清除缓存 / 免责声明。
  */
 export function Sidebar() {
   const t = useT();
+  const charName = useCharName();
   const info = appStore.useStore((s) => s.info);
   const status = appStore.useStore((s) => s.status);
   const progress = appStore.useStore((s) => s.progress);
-  const previewMode = appStore.useStore((s) => s.previewMode);
+  const backgroundBusy = appStore.useStore((s) => s.backgroundBusy);
+  const bundles = charlistStore.useStore((s) => s.bundles);
+  const currentName = charlistStore.useStore((s) => s.currentName);
 
   const [search, setSearch] = useState('');
   const [cancelPending, setCancelPending] = useState(false);
@@ -29,14 +38,16 @@ export function Sidebar() {
   const statusCls = 'status' + (status.busy ? ' busy' : '') + (status.error ? ' error' : '');
   const statusText = status.text || t('app.status.ready');
 
-  const onLoadClick = () => {
-    // TODO(迁移): 加载游戏目录（charlist.js）
-    toast(t('app.feature_pending', { feature: t('left.load_button') }), 'info');
-  };
-  const onOpenSettings = () => {
-    // TODO(迁移): 设置面板（settings.js）
-    toast(t('app.feature_pending', { feature: t('left.settings') }), 'info');
-  };
+  // 角色列表：排序 + 搜索过滤（同时匹配原始 bundle 名与本地化显示名）
+  const names = sortedCharNames(bundles);
+  const q = search.trim().toLowerCase();
+  const items = names
+    .map((name, i) => ({ name, index: i + 1, shown: charName(name) }))
+    .filter(
+      (it) =>
+        !q || it.name.toLowerCase().includes(q) || it.shown.toLowerCase().includes(q),
+    );
+
   const onOpenOutput = () => {
     void call('open_output');
   };
@@ -50,13 +61,15 @@ export function Sidebar() {
     }
   };
   const onClearCache = async () => {
+    if (partsStore.getState().spear.active) return; // 长矛彩蛋锁定期间禁止清缓存
     switchTab('info'); // 先返回信息页，再清理
     const ok = await confirmDialog(
       t('left.clear_cache_confirm_title'),
       t('left.clear_cache_confirm_msg'),
     );
     if (!ok) return;
-    void call('clear_cache', previewMode); // 无组件预览模式时保留 preview 预览缓存
+    // 无组件预览模式时保留 preview 预览缓存
+    void call('clear_cache', appStore.getState().previewMode);
   };
 
   return (
@@ -79,7 +92,13 @@ export function Sidebar() {
       </div>
 
       <div className="sidebar-actions">
-        <button id="btn-load" className="btn primary" type="button" onClick={onLoadClick}>
+        <button
+          id="btn-load"
+          className="btn primary"
+          type="button"
+          disabled={backgroundBusy}
+          onClick={() => void onLoadClick()}
+        >
           <svg viewBox="0 0 24 24" width="18" height="18">
             <path
               d="M12 16V4m0 0 4 4m-4-4L8 8M4 20h16"
@@ -104,7 +123,7 @@ export function Sidebar() {
           </svg>
           <span>{t('left.open_output')}</span>
         </button>
-        <button id="btn-settings" className="btn" type="button" onClick={onOpenSettings}>
+        <button id="btn-settings" className="btn" type="button" onClick={() => openSettings()}>
           <svg viewBox="0 0 24 24" width="18" height="18">
             <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
             <path
@@ -136,13 +155,34 @@ export function Sidebar() {
           />
         </div>
         <ul id="char-list" className="char-list" role="listbox">
-          {/* 角色列表待迁移（charlist.js）：暂无已加载角色时保持占位 */}
-          <li
-            className="char-empty"
-            style={{ color: 'var(--text-faint)', fontSize: 12, padding: 10, textAlign: 'center' }}
-          >
-            {t('left.char_search')}
-          </li>
+          {names.length === 0 ? (
+            <li
+              className="char-empty"
+              style={{ color: 'var(--text-faint)', fontSize: 12, padding: 10, textAlign: 'center' }}
+            >
+              {t('left.char_search')}
+            </li>
+          ) : (
+            items.map((it) => (
+              <li
+                key={it.name}
+                className={'char-item' + (it.name === currentName ? ' active' : '')}
+                data-name={it.name}
+                onClick={() => void onCharClick(it.name)}
+                onContextMenu={(e) => {
+                  // 彩蛋：noah 组件选择界面右键 leia → 长矛彩蛋
+                  if (it.name !== 'leia') return;
+                  if (!spearEasterAvailable()) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  startSpearEaster();
+                }}
+              >
+                <span className="char-avatar">{it.index}</span>
+                <span className="char-name">{it.shown}</span>
+              </li>
+            ))
+          )}
         </ul>
       </div>
 
@@ -186,6 +226,7 @@ export function Sidebar() {
           id="btn-clear-cache"
           className="btn ghost sm"
           type="button"
+          disabled={backgroundBusy}
           onClick={() => void onClearCache()}
         >
           <svg viewBox="0 0 24 24" width="16" height="16">

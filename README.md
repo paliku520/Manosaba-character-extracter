@@ -141,7 +141,7 @@ npm run build        # 类型检查 + 构建到 webui/
 ```
 
 - 开发态 `/assets/*` 由 Vite 中间件映射到仓库的 `webui/assets/`；打包后由 Electron 以 `file://` 加载 `webui/index.html`，静态资源使用相对路径。
-- 迁移尚未完成的页面在 React 外壳中显示占位提示；旧版原生 JS 实现暂存于 `frontend/legacy/` 供对照迁移，迁完后删除。
+- 全部页面（首页/名片合成、部件选择/实时预览/预设、组件层级、素材提取、关于/更新、设置、拖拽导入与彩蛋）均已迁移为 React 组件；旧版原生 JS 实现暂存于 `frontend/legacy/` 仅作对照，可在后续清理时删除。日志控制台窗口仍为独立静态页 `webui/console/`（与迁移前一致）。
 
 ### 清理开发缓存（`start.bat clean`）
 

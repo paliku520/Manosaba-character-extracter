@@ -1,6 +1,7 @@
 import { createStore } from './createStore';
 import { call, electron } from '../bridge/api';
 import type { AppInfo, ProgressPayload, Theme } from '../bridge/types';
+import { partsStore } from './partsStore';
 
 export type TabId = 'info' | 'parts' | 'hierarchy' | 'backgrounds' | 'about';
 export const TAB_IDS: readonly TabId[] = ['info', 'parts', 'hierarchy', 'backgrounds', 'about'];
@@ -52,6 +53,10 @@ export interface AppShellState {
   res: ResState;
   /** 无组件精灵预览模式（清除缓存时保留 preview 缓存） */
   previewMode: boolean;
+  /** 累计导出计数（后端 settings.json 权威值，事件回传更新） */
+  exportCount: number;
+  /** 背景素材任务进行中（共用状态栏/进度，期间禁止发起角色/缓存操作） */
+  backgroundBusy: boolean;
 }
 
 const initialState: AppShellState = {
@@ -71,6 +76,8 @@ const initialState: AppShellState = {
   debug: false,
   res: { mem: 0, cpu: 0, fps: 0, winWidth: 0, winHeight: 0 },
   previewMode: false,
+  exportCount: 0,
+  backgroundBusy: false,
 };
 
 export const appStore = createStore<AppShellState>(initialState);
@@ -112,8 +119,42 @@ export function clearProgress(): void {
 /* ── 标签页 ──────────────────────────────────────────── */
 
 export function switchTab(tab: TabId): void {
+  // 长矛彩蛋锁定期间：只能停留在组件选择界面（允许回到 parts，禁止离开）
+  if (partsStore.getState().spear.active && tab !== 'parts') return;
   if (appStore.getState().activeTab === tab) return;
   appStore.setState({ activeTab: tab });
+}
+
+/* ── AppInfo / 任务状态辅助更新 ───────────────────────── */
+
+export function setAppInfoFields(patch: Partial<AppInfo>): void {
+  const info = appStore.getState().info;
+  if (!info) return;
+  appStore.setState({ info: { ...info, ...patch } });
+}
+
+export function setExportCount(count: number): void {
+  if (typeof count === 'number' && isFinite(count)) appStore.setState({ exportCount: count });
+}
+
+export function setAppLoading(loading: boolean): void {
+  if (appStore.getState().loading === loading) return;
+  appStore.setState({ loading });
+}
+
+export function setBackgroundBusy(busy: boolean): void {
+  if (appStore.getState().backgroundBusy === busy) return;
+  appStore.setState({ backgroundBusy: busy });
+}
+
+export function setDebugMode(debug: boolean): void {
+  if (appStore.getState().debug === debug) return;
+  appStore.setState({ debug });
+}
+
+export function setAppPreviewMode(previewMode: boolean): void {
+  if (appStore.getState().previewMode === previewMode) return;
+  appStore.setState({ previewMode });
 }
 
 /* ── 窗口最大化 ──────────────────────────────────────── */

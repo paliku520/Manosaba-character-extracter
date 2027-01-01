@@ -141,7 +141,7 @@ npm run build        # type check + build into webui/
 ```
 
 - In dev, `/assets/*` is mapped by a Vite middleware to the repository's `webui/assets/`; in packaged builds Electron loads `webui/index.html` over `file://` with relative asset paths.
-- Pages not yet migrated show a placeholder inside the React shell; the previous vanilla-JS implementation is kept under `frontend/legacy/` for reference and will be removed once migration completes.
+- All pages (home / nameplate composer, part selection / live preview / presets, hierarchy, asset extraction, about / updates, settings, drag-and-drop import and easter eggs) have been migrated to React components; the previous vanilla-JS implementation is kept under `frontend/legacy/` for reference only and can be removed later. The log console window remains the standalone static page `webui/console/` (unchanged).
 
 ### Cleaning dev caches (`start.bat clean`)
 

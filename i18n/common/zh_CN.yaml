@@ -105,7 +105,6 @@ app:
   no_bridge_hint: "未检测到应用后端。请通过 start.bat 启动程序（或运行打包后的 MCE.exe）；直接双击 webui/index.html 无法连接 Python 后端。"
   splash_subtitle: "立绘提取工具"
   loading: "正在加载..."
-  feature_pending: "「{feature}」页面正在迁移到 React 版本"
 
 console:
   exit_msg_electron: "应用已安全退出。\n\n提示：如果后端服务（Python）未完全关闭，\n系统会在几秒内自动清理。"

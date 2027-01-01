@@ -4,8 +4,8 @@ import type {
   AppearancePayload,
   GpuInfo,
   OpenFileOptions,
-  PresetExportResult,
-  PresetImportResult,
+  PresetExportFileResult,
+  PresetFileResult,
   SysInfo,
 } from './types';
 
@@ -28,8 +28,8 @@ export interface ElectronApi {
     flash(): Promise<Ok>;
   };
   preset: {
-    importFile(): Promise<PresetImportResult>;
-    exportFile(defaultName: string, text: string): Promise<PresetExportResult>;
+    importFile(): Promise<PresetFileResult>;
+    exportFile(defaultName: string, text: string): Promise<PresetExportFileResult>;
   };
   logConsole: {
     onEvent(cb: (ev: unknown) => void): void;
